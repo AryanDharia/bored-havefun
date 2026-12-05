@@ -3066,15 +3066,45 @@ const acShot = acCreateArrow(1, acPlayer, -0.45, 0.8, 28);
 const acStep1 = acStepArrow(acShot, 0.05);
 assert(acStep1.vy > acShot.vy, 'Arrow trajectory experiences downward gravity acceleration');
 
-// AI ballistic solver aims leftward toward player
+// AI ballistic solver: enemy on RIGHT of player aims leftward & upward (NOT into ground)
 const enemy0 = acWave1[0];
-const solvedAi = acSolveBallistic(enemy0.x - 10, enemy0.y - 42, acPlayer.x, acPlayer.y - 36, 0);
-assert(Math.cos(solvedAi.angle) < 0, 'Enemy AI ballistic solver aims leftward toward player');
+const solvedRightToLeft = acSolveBallistic(enemy0.x - 10, enemy0.y - 42, acPlayer.x, acPlayer.y - 36, 0, 0);
+assert(Math.cos(solvedRightToLeft.angle) < 0 && Math.sin(solvedRightToLeft.angle) < 0, 'Enemy on right aims leftward and upward above horizontal (not into ground)');
 
-// Enemy AI fires independently when timer elapses
-let simEnemy = { ...enemy0, aiState: 'drawing' as const, aiTimer: 0.01, aiDrawDuration: 0.5 };
+// AI ballistic solver: enemy on LEFT of player aims rightward & upward
+const solvedLeftToRight = acSolveBallistic(100, 430, 700, 430, 0, 0);
+assert(Math.cos(solvedLeftToRight.angle) > 0 && Math.sin(solvedLeftToRight.angle) < 0, 'Enemy on left aims rightward and upward above horizontal');
+
+// Full physics trajectory simulation from elevated enemy to player actually hits player hitbox!
+const elevatedBowX = 760;
+const elevatedBowY = 260;
+const solvedElev = acSolveBallistic(elevatedBowX, elevatedBowY, acPlayer.x, acPlayer.y - 30, 0, 0);
+let simArrow = acCreateArrow(10, { ...enemy0, x: elevatedBowX + 10, y: elevatedBowY + 42 }, solvedElev.angle, solvedElev.power, 15);
+let simulatedHit = false;
+for (let step = 0; step < 200; step++) {
+  simArrow = acStepArrow(simArrow, 0.016);
+  const hitRes = acCheckHit(simArrow, acPlayer);
+  if (hitRes && hitRes.hit) {
+    simulatedHit = true;
+    break;
+  }
+  if (simArrow.y > 472) break;
+}
+assert(simulatedHit === true, 'Ballistic solver trajectory from elevated enemy genuinely hits player hitbox under gravity');
+
+// Verify enemies in waves 1..3 spawn aiming leftward toward player (and upward when on ground)
+for (let w = 1; w <= 3; w++) {
+  const waveEnemies = acSpawnWave(w, 'normal', w * 10);
+  const allAimLeft = waveEnemies.every((e) => Math.cos(e.aimAngle) < 0);
+  const groundAimUp = waveEnemies.filter((e) => e.y >= 460).every((e) => Math.sin(e.aimAngle) < 0);
+  assert(waveEnemies.length >= 1 && allAimLeft && groundAimUp, `Wave ${w} enemies spawn aiming toward player (leftward, and upward from ground)`);
+}
+
+// Enemy AI fires independently along bow direction when timer elapses
+let simEnemy = { ...enemy0, aiState: 'drawing' as const, aiTimer: 0.01, aiDrawDuration: 0.5, aimAngle: solvedRightToLeft.angle, aiTargetAngle: solvedRightToLeft.angle, aiTargetPower: solvedRightToLeft.power };
 const aiStepRes = acStepAi(simEnemy, acPlayer, 'normal', 0.05, 50);
 assert(aiStepRes.firedArrow !== null && aiStepRes.firedArrow.owner === 'enemy', 'AI enemy independently draws and fires arrow');
+assert(aiStepRes.firedArrow !== null && aiStepRes.firedArrow.vy < 0, 'Fired arrow launches upward along bow direction rather than into the ground');
 
 // Player arrow hits enemy (body & headshot)
 const headHitArrow = {

@@ -25,6 +25,12 @@ export function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+export function normalizeAngle(a: number): number {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
 export function getBowPosition(archer: ArcherEntity): { x: number; y: number } {
   return {
     x: archer.x + (archer.isPlayer ? 10 : -10),
@@ -34,6 +40,7 @@ export function getBowPosition(archer: ArcherEntity): { x: number; y: number } {
 
 /**
  * Solves a realistic gravity-compensated ballistic aim angle and power
+ * in Canvas coordinates (+X right, +Y down, +GRAVITY down)
  * from (fromX, fromY) to (targetX, targetY).
  */
 export function solveBallisticShot(
@@ -41,40 +48,53 @@ export function solveBallisticShot(
   fromY: number,
   targetX: number,
   targetY: number,
-  inaccuracyRad = 0
+  inaccuracyRad = 0,
+  powerJitter = 0
 ): { angle: number; power: number } {
   const dx = targetX - fromX;
-  const dy = targetY - fromY;
-  const dist = Math.abs(dx);
+  const dy = targetY - fromY; // +dy means target is BELOW shooter in Canvas coords
+  const absDx = Math.abs(dx);
 
-  // Pick a reasonable flight speed scaled by distance
-  const power = clamp(0.45 + (dist / 900) * 0.45, 0.42, 0.94);
-  const speed = MIN_LAUNCH_SPEED + power * (MAX_LAUNCH_SPEED - MIN_LAUNCH_SPEED);
-
-  const g = GRAVITY;
-  const v2 = speed * speed;
-  const v4 = v2 * v2;
-  const term = v4 - g * (g * dx * dx + 2 * dy * v2);
-
-  let baseAngle: number;
-  if (term >= 0) {
-    // Low-arc direct trajectory
-    const root = Math.sqrt(term);
-    if (dx >= 0) {
-      baseAngle = Math.atan((v2 - root) / (g * dx));
-    } else {
-      // Shooting leftward: mirror angle around PI
-      const absDx = Math.abs(dx);
-      const localAngle = Math.atan((v2 - root) / (g * absDx));
-      baseAngle = Math.PI - localAngle;
-    }
-  } else {
-    // Fallback 45-deg high arc if out of low-arc range
-    baseAngle = dx >= 0 ? -Math.PI / 4 : -Math.PI * 0.75;
+  if (absDx < 2) {
+    const verticalAngle = dy >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    return {
+      angle: normalizeAngle(verticalAngle + inaccuracyRad),
+      power: 0.6,
+    };
   }
 
+  let power = clamp(0.46 + (absDx / 900) * 0.42 + powerJitter, 0.38, 0.96);
+  const g = GRAVITY;
+
+  const computeTheta = (p: number): number | null => {
+    const speed = MIN_LAUNCH_SPEED + p * (MAX_LAUNCH_SPEED - MIN_LAUNCH_SPEED);
+    const v2 = speed * speed;
+    const v4 = v2 * v2;
+    // Canvas Y is downward: y(t) = y0 + vy*t + 0.5*g*t^2
+    const disc = v4 - g * (g * absDx * absDx - 2 * dy * v2);
+    if (disc < 0) return null;
+    const root = Math.sqrt(disc);
+    // theta > 0 means elevation ABOVE horizontal
+    return Math.atan((v2 - root) / (g * absDx));
+  };
+
+  let theta = computeTheta(power);
+  if (theta === null) {
+    // Boost power if target is out of low-arc range at initial power
+    power = 0.98;
+    theta = computeTheta(power);
+  }
+  if (theta === null) {
+    // Optimal 45-deg elevation fallback
+    theta = Math.PI / 4;
+  }
+
+  // Convert elevation above horizontal (theta > 0 = UP) to Canvas angle (+Y down):
+  // Rightward: -theta (negative = UP); Leftward: -PI + theta (sin(-PI+theta) = -sin(theta) < 0 = UP)
+  const baseAngle = dx >= 0 ? -theta : -Math.PI + theta;
+
   return {
-    angle: baseAngle + inaccuracyRad,
+    angle: normalizeAngle(baseAngle + inaccuracyRad),
     power,
   };
 }
@@ -253,7 +273,8 @@ export function stepEnemyAi(
     return { enemy, firedArrow: null };
   }
 
-  const spreadBase = difficulty === 'hard' ? 0.045 : difficulty === 'normal' ? 0.095 : 0.16;
+  const spreadBase = difficulty === 'hard' ? 0.035 : difficulty === 'normal' ? 0.075 : 0.14;
+  const powerJitterBase = difficulty === 'hard' ? 0.025 : difficulty === 'normal' ? 0.05 : 0.08;
   const enemyDmg = difficulty === 'hard' ? 20 : difficulty === 'normal' ? 15 : 11;
 
   let timer = (enemy.aiTimer ?? 1.5) - dt;
@@ -262,20 +283,31 @@ export function stepEnemyAi(
   let aimAngle = enemy.aimAngle;
   let targetAngle = enemy.aiTargetAngle ?? enemy.aimAngle;
   let targetPower = enemy.aiTargetPower ?? 0.7;
+  let shotSpread = enemy.aiShotSpread ?? 0;
+  let powerJitter = enemy.aiPowerJitter ?? 0;
   let firedArrow: CombatArrow | null = null;
+
+  const bow = getBowPosition(enemy);
 
   if (state === 'cooldown') {
     drawPower = 0;
+    // Continuously track player's current position during cooldown so bow points naturally at player
+    const trackSolved = solveBallisticShot(bow.x, bow.y, player.x, player.y - 36, 0, 0);
+    targetAngle = trackSolved.angle;
+    const angleDiff = normalizeAngle(targetAngle - aimAngle);
+    aimAngle = normalizeAngle(aimAngle + angleDiff * Math.min(1, dt * 6));
+
     if (timer <= 0) {
-      // Begin drawing bow toward player using gravity-compensated trajectory
-      const bow = getBowPosition(enemy);
-      const spread = (Math.random() * 2 - 1) * spreadBase;
+      // Pick fresh randomized accuracy offset & power jitter for this shot
+      shotSpread = (Math.random() * 2 - 1) * spreadBase;
+      powerJitter = (Math.random() * 2 - 1) * powerJitterBase;
       const solved = solveBallisticShot(
         bow.x,
         bow.y,
         player.x,
         player.y - 36,
-        spread
+        shotSpread,
+        powerJitter
       );
       targetAngle = solved.angle;
       targetPower = solved.power;
@@ -286,11 +318,26 @@ export function stepEnemyAi(
     const dur = enemy.aiDrawDuration ?? 0.9;
     const progress = clamp(1 - timer / dur, 0, 1);
     drawPower = progress * targetPower;
-    // Smoothly rotate bow toward targetAngle
-    aimAngle = aimAngle + (targetAngle - aimAngle) * Math.min(1, dt * 8);
+
+    // Continuously update aim if player moves while AI is drawing
+    const solved = solveBallisticShot(
+      bow.x,
+      bow.y,
+      player.x,
+      player.y - 36,
+      shotSpread,
+      powerJitter
+    );
+    targetAngle = solved.angle;
+    targetPower = solved.power;
+
+    // Smoothly rotate bow toward targetAngle using shortest angular path
+    const angleDiff = normalizeAngle(targetAngle - aimAngle);
+    aimAngle = normalizeAngle(aimAngle + angleDiff * Math.min(1, dt * 10));
 
     if (timer <= 0) {
-      firedArrow = createCombatArrow(nextArrowId, enemy, targetAngle, targetPower, enemyDmg);
+      // Fire arrow along the bow's actual direction (aimAngle)
+      firedArrow = createCombatArrow(nextArrowId, enemy, aimAngle, targetPower, enemyDmg);
       state = 'cooldown';
       drawPower = 0;
       const baseInterval = enemy.aiAttackInterval ?? 2.4;
@@ -308,6 +355,8 @@ export function stepEnemyAi(
       isDrawing: state === 'drawing',
       aiTargetAngle: targetAngle,
       aiTargetPower: targetPower,
+      aiShotSpread: shotSpread,
+      aiPowerJitter: powerJitter,
       hitFlash: Math.max(0, enemy.hitFlash - dt),
     },
     firedArrow,

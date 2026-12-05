@@ -192,13 +192,24 @@ function drawArcher(ctx: CanvasRenderingContext2D, a: ArcherEntity, timeSec: num
     ctx.fillRect(a.x - 7, a.y - 71 + breathe, 14, 5);
   }
 
-  // Bow & Aiming Arm
+  // Bow & Aiming Arms
   const bowPos = getBowPosition(a);
   ctx.save();
   ctx.translate(bowPos.x, bowPos.y + breathe);
   ctx.rotate(a.aimAngle);
 
   const drawPull = a.isDrawing ? 8 + a.drawPower * 14 : 6;
+
+  // Bow arm (extends toward bow grip) & Draw arm (pulls bowstring)
+  ctx.strokeStyle = flash ? '#ffffff' : '#cbd5e1';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(13, 0);
+  ctx.moveTo(0, 0);
+  ctx.lineTo(4 - drawPull, 0);
+  ctx.stroke();
 
   // Bow limbs
   ctx.strokeStyle = '#fbbf24';

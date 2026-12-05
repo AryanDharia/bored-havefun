@@ -36,6 +36,8 @@ export interface ArcherEntity {
   aiDrawDuration?: number;
   aiTargetAngle?: number;
   aiTargetPower?: number;
+  aiShotSpread?: number;
+  aiPowerJitter?: number;
 }
 
 export interface CombatParticle {
