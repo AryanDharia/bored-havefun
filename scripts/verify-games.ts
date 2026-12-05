@@ -87,6 +87,44 @@ import {
   PieceType as ChkPieceType
 } from '../src/games/checkers/checkersEngine';
 
+import {
+  createEmptyMarks as qnCreateEmptyMarks,
+  nextCellMark as qnNextCellMark,
+  validateBoardState as qnValidateBoard,
+  applyAutoXMarks as qnApplyAutoX,
+  areQueensAdjacent as qnAreAdjacent
+} from '../src/games/queens/engine';
+import {
+  solveQueens as qnSolveQueens,
+  validateCustomRegions as qnValidateCustomRegions
+} from '../src/games/queens/solver';
+import {
+  generateQueensPuzzle as qnGeneratePuzzle,
+  generateDailyQueensPuzzle as qnGenerateDaily
+} from '../src/games/queens/generator';
+import {
+  encodeChallengeCode as qnEncodeChallenge,
+  decodeChallengeCode as qnDecodeChallenge,
+  buildChallengeUrl as qnBuildChallengeUrl
+} from '../src/games/queens/challengeCodec';
+import {
+  launchArrow as arLaunchArrow,
+  stepArrowPhysics as arStepPhysics,
+  checkArrowTargetHit as arCheckHit,
+  scoreTargetRing as arScoreRing,
+  createTarget as arCreateTarget,
+  updateTargetPosition as arUpdateTarget,
+  computeAimFromPointer as arComputeAim,
+  predictTrajectory as arPredictTraj,
+  BOW_X as AR_BOW_X,
+  BOW_Y as AR_BOW_Y
+} from '../src/games/archery-range/physics';
+import {
+  ARCHERY_CHALLENGES as AR_CHALLENGES,
+  saveArcheryRoundResult as arSaveResult,
+  getArcheryStats as arGetStats
+} from '../src/games/archery-range/levels';
+
 console.log('====================================================');
 console.log('🧪 PLAYBREAK AUTOMATED VERIFICATION & QUALITY AUDIT');
 console.log('====================================================\n');
@@ -108,7 +146,7 @@ function assert(condition: boolean, desc: string) {
 // TEST SUITE 1: GAME REGISTRY & ROUTING INTEGRITY
 // ----------------------------------------------------
 console.log('📦 TEST SUITE 1: Game Registry & Routes Verification');
-assert(GAMES.length === 30, `All 30 games registered (found ${GAMES.length})`);
+assert(GAMES.length === 34, `All 34 games registered (found ${GAMES.length})`);
 
 const requiredGames = [
   'tic-tac-toe', 'rock-paper-scissors', 'snake', 'math-rush', 'memory',
@@ -116,7 +154,8 @@ const requiredGames = [
   'chess', 'pocket-tanks', 'psych', '2048', 'minesweeper',
   'pong', 'breakout', 'reaction-test', 'dots-and-boxes', 'wordle',
   'imposter', 'retro-racing', 'scribble', 'business-tycoon', 'typing-speed-rush',
-  'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack'
+  'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack', 'word-search',
+  'queens', 'archery-range', 'mini-sudoku'
 ];
 
 for (const id of requiredGames) {
@@ -2868,8 +2907,227 @@ assert(rtGetPB() === 188, 'Personal record remains 188ms');
 assert(rtSavePB(175) === true, 'Faster time 175ms accepted');
 assert(rtGetPB() === 175, 'Personal record updated to 175ms');
 
+// ----------------------------------------------------
+// TEST SUITE: QUEENS LOGIC PUZZLE ENGINE, SOLVER, EDITOR & CHALLENGE CODEC
+// ----------------------------------------------------
+console.log('\n👑 TEST SUITE: Queens Logic Puzzle Engine, Solver & Challenge Audit');
+
+// 1. Tap Cycle: empty -> x -> queen -> empty
+let qMark = qnNextCellMark('empty');
+assert(qMark === 'x', 'Tap 1 cycles empty -> x');
+qMark = qnNextCellMark(qMark);
+assert(qMark === 'queen', 'Tap 2 cycles x -> queen');
+qMark = qnNextCellMark(qMark);
+assert(qMark === 'empty', 'Tap 3 cycles queen -> empty');
+
+// 2. Constraint Validation: Row, Column, Region, Adjacent, Long Diagonal
+const qRegions5 = [
+  [0, 0, 1, 1, 1],
+  [0, 2, 2, 1, 4],
+  [0, 2, 3, 4, 4],
+  [3, 2, 3, 3, 4],
+  [3, 3, 3, 4, 4],
+];
+
+// Row conflict
+const rowConflictMarks = qnCreateEmptyMarks(5);
+rowConflictMarks[0][0] = 'queen';
+rowConflictMarks[0][3] = 'queen';
+const rowVal = qnValidateBoard(rowConflictMarks, qRegions5);
+assert(rowVal.conflicts.size === 2 && rowVal.conflictDetails.some((d) => d.type === 'row'), 'Detects row constraint violation');
+
+// Column conflict
+const colConflictMarks = qnCreateEmptyMarks(5);
+colConflictMarks[0][1] = 'queen';
+colConflictMarks[3][1] = 'queen';
+const colVal = qnValidateBoard(colConflictMarks, qRegions5);
+assert(colVal.conflicts.size === 2 && colVal.conflictDetails.some((d) => d.type === 'col'), 'Detects column constraint violation');
+
+// Region conflict
+const regConflictMarks = qnCreateEmptyMarks(5);
+regConflictMarks[1][3] = 'queen'; // region 1
+regConflictMarks[0][4] = 'queen'; // region 1 & diagonally adjacent
+const regVal = qnValidateBoard(regConflictMarks, qRegions5);
+assert(regVal.conflictDetails.some((d) => d.type === 'region'), 'Detects region constraint violation');
+assert(regVal.conflictDetails.some((d) => d.type === 'adjacent'), 'Detects diagonal adjacency violation');
+
+// Non-adjacent long diagonal Queens ARE LEGAL!
+assert(qnAreAdjacent(0, 0, 2, 2) === false, 'Non-adjacent Queens on same long diagonal (0,0) and (2,2) are NOT adjacent');
+const longDiagMarks = qnCreateEmptyMarks(5);
+longDiagMarks[0][0] = 'queen'; // reg 0
+longDiagMarks[1][4] = 'queen'; // reg 4
+longDiagMarks[2][2] = 'queen'; // reg 3 -> shares long diagonal with (0,0)!
+const longDiagVal = qnValidateBoard(longDiagMarks, qRegions5);
+assert(longDiagVal.conflicts.size === 0, 'Non-adjacent Queens sharing a long diagonal produce 0 conflicts');
+
+// Auto-X placement
+const autoXBoard = qnApplyAutoX(longDiagMarks, qRegions5);
+assert(autoXBoard[0][1] === 'x' && autoXBoard[1][1] === 'x', 'Auto-X marks same row and diagonally adjacent cells');
+assert(autoXBoard[0][0] === 'queen' && autoXBoard[2][2] === 'queen', 'Auto-X preserves placed Queens');
+
+// 3. Custom Board Validation (Disconnected, Unpainted, Multi-Solution, Valid Unique)
+const unpaintedRegions = qRegions5.map((r) => [...r]);
+unpaintedRegions[0][0] = -1;
+assert(qnValidateCustomRegions(unpaintedRegions).valid === false, 'Rejects custom board with unpainted cell');
+
+const disconnectedRegions = [
+  [0, 1, 1, 1, 1],
+  [2, 2, 0, 1, 4], // region 0 is disconnected!
+  [2, 2, 3, 4, 4],
+  [3, 2, 3, 3, 4],
+  [3, 3, 3, 4, 4],
+];
+const discCheck = qnValidateCustomRegions(disconnectedRegions);
+assert(!discCheck.valid && discCheck.disconnectedRegions.includes(0), 'Detects disconnected region in custom board editor');
+
+// 4. Deterministic Daily Puzzle & Difficulty Generators (Easy/Medium/Hard)
+const dailyA = qnGenerateDaily(new Date(2026, 11, 5));
+const dailyB = qnGenerateDaily(new Date(2026, 11, 5));
+assert(JSON.stringify(dailyA.regions) === JSON.stringify(dailyB.regions), 'Daily Queens puzzle is 100% deterministic for the same date');
+assert(qnSolveQueens(dailyA.regions, 2).count === 1, 'Daily Queens puzzle has exactly 1 unique solution');
+
+for (const diff of ['easy', 'medium', 'hard'] as const) {
+  const gen = qnGeneratePuzzle({ difficulty: diff, seed: `audit-${diff}-seed` });
+  const check = qnValidateCustomRegions(gen.regions);
+  assert(check.valid && check.solutionCount === 1, `Generated ${diff} (${gen.size}x${gen.size}) puzzle is connected and has exactly 1 unique solution`);
+
+  // Verify generated solution satisfies all 4 Queens rules on board
+  const solvedMarks = qnCreateEmptyMarks(gen.size);
+  gen.solution.forEach((col, row) => {
+    solvedMarks[row][col] = 'queen';
+  });
+  assert(qnValidateBoard(solvedMarks, gen.regions).isSolved === true, `Generated ${diff} solution passes full Queens board validation`);
+}
+
+// 5. Challenge Code & Shareable URL Round-Trip
+const sampleCustom = qnGeneratePuzzle({ size: 6, seed: 'challenge-test-6' });
+const code = qnEncodeChallenge({
+  size: sampleCustom.size,
+  regions: sampleCustom.regions,
+  palette: sampleCustom.palette,
+  title: 'Royal Test',
+  creator: 'Aryan',
+  creatorTime: 42,
+  creatorMistakes: 1
+});
+const shareUrl = qnBuildChallengeUrl(code);
+const decodedFromUrl = qnDecodeChallenge(shareUrl);
+assert(decodedFromUrl.valid === true, 'Shareable Queens challenge URL decodes and validates cleanly');
+assert(
+  decodedFromUrl.board?.title === 'Royal Test' &&
+  decodedFromUrl.board?.creator === 'Aryan' &&
+  decodedFromUrl.creatorTime === 42 &&
+  decodedFromUrl.creatorMistakes === 1,
+  'Challenge metadata (title, creator, time, mistakes) preserved in round-trip'
+);
+assert(
+  JSON.stringify(decodedFromUrl.board?.regions) === JSON.stringify(sampleCustom.regions),
+  'Challenge restores exact region layout'
+);
+
+// ----------------------------------------------------
+// TEST SUITE: ARCHERY RANGE PHYSICS, SCORING & PROGRESSION
+// ----------------------------------------------------
+console.log('\n🏹 TEST SUITE: Archery Range Physics, Collision, Wind & Progression');
+
+// 1. Aiming & Launch
+const aimUp = arComputeAim(AR_BOW_X + 200, AR_BOW_Y - 100);
+assert(aimUp < 0, 'Aiming above bow produces negative upward angle');
+const arLow = arLaunchArrow(-0.3, 0.25);
+const arHigh = arLaunchArrow(-0.3, 1.0);
+assert(arHigh.vx > arLow.vx, 'Higher shot power produces faster launch velocity');
+
+// 2. Deterministic Trajectory & Wind Calculation
+let simCalm = arLaunchArrow(-0.35, 0.75);
+let simHeadwind = arLaunchArrow(-0.35, 0.75);
+for (let i = 0; i < 30; i++) {
+  simCalm = arStepPhysics(simCalm, 0, 0.02);
+  simHeadwind = arStepPhysics(simHeadwind, -80, 0.02);
+}
+assert(simHeadwind.x < simCalm.x, 'Headwind reduces horizontal arrow travel distance');
+
+const guidePts = arPredictTraj(-0.35, 0.75, 0);
+assert(guidePts.length > 5, 'Aiming guide predicts multi-point trajectory arc');
+
+// 3. Target Collision & Ring Scoring
+assert(arScoreRing(0.05).points === 100 && arScoreRing(0.05).isBullseye, 'Center hit awards 100 Bullseye');
+assert(arScoreRing(0.25).points === 50, 'Inner ring hit awards 50 points');
+assert(arScoreRing(0.45).points === 30, 'Middle ring hit awards 30 points');
+assert(arScoreRing(0.68).points === 20, 'Outer inner ring hit awards 20 points');
+assert(arScoreRing(0.95).points === 10, 'Outer ring hit awards 10 points');
+
+const staticTarget = arCreateTarget(700, 300, 50);
+const crossingArrow = {
+  x: 705,
+  y: 302,
+  prevX: 690,
+  prevY: 300,
+  vx: 600,
+  vy: 40,
+  angle: 0.05,
+  active: true,
+};
+const centerHit = arCheckHit(crossingArrow, staticTarget);
+assert(centerHit !== null && centerHit.hit && centerHit.points === 100, 'Swept collision detects Bullseye hit accurately');
+
+// 4. Moving Targets
+const movingTarget = arCreateTarget(740, 280, 45, 70, 2.0, 30, 1.5);
+const movedT1 = arUpdateTarget(movingTarget, 0.5);
+assert(movedT1.y !== movingTarget.baseY && movedT1.x !== movingTarget.baseX, 'Moving target updates both X and Y smoothly over time');
+
+// 5. 22 Challenges & Saved Records
+assert(AR_CHALLENGES.length >= 20, `At least 20 challenges configured (found ${AR_CHALLENGES.length})`);
+const savedArchery = arSaveResult({
+  mode: 'classic',
+  score: 640,
+  accuracy: 90,
+  maxBullseyeStreak: 3,
+  arrowsShot: 10,
+  hits: 9,
+});
+assert(savedArchery.stats.bestScores.classic === 640 && savedArchery.isNewBest, 'Saves personal best Classic score locally');
+assert(arGetStats().longestBullseyeStreak >= 3, 'Persists longest bullseye streak locally');
+
 console.log('\n====================================================');
 console.log(`SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
+import {
+  createEmptyMarks as qnCreateEmptyMarks,
+  nextCellMark as qnNextCellMark,
+  validateBoardState as qnValidateBoard,
+  applyAutoXMarks as qnApplyAutoX,
+  areQueensAdjacent as qnAreAdjacent
+} from '../src/games/queens/engine';
+import {
+  solveQueens as qnSolveQueens,
+  validateCustomRegions as qnValidateCustomRegions
+} from '../src/games/queens/solver';
+import {
+  generateQueensPuzzle as qnGeneratePuzzle,
+  generateDailyQueensPuzzle as qnGenerateDaily
+} from '../src/games/queens/generator';
+import {
+  encodeChallengeCode as qnEncodeChallenge,
+  decodeChallengeCode as qnDecodeChallenge,
+  buildChallengeUrl as qnBuildChallengeUrl
+} from '../src/games/queens/challengeCodec';
+import {
+  launchArrow as arLaunchArrow,
+  stepArrowPhysics as arStepPhysics,
+  checkArrowTargetHit as arCheckHit,
+  scoreTargetRing as arScoreRing,
+  createTarget as arCreateTarget,
+  updateTargetPosition as arUpdateTarget,
+  computeAimFromPointer as arComputeAim,
+  predictTrajectory as arPredictTraj,
+  BOW_X as AR_BOW_X,
+  BOW_Y as AR_BOW_Y
+} from '../src/games/archery-range/physics';
+import {
+  ARCHERY_CHALLENGES as AR_CHALLENGES,
+  saveArcheryRoundResult as arSaveResult,
+  getArcheryStats as arGetStats
+} from '../src/games/archery-range/levels';
+
 console.log('====================================================');
 
 if (failedTests > 0) {

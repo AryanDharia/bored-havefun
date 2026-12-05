@@ -35,6 +35,10 @@ const BlockStack = lazy(() => import('./games/block-stack/BlockStack').then(m =>
 const WallzArena = lazy(() => import('./games/wallz/WallzArena').then(m => ({ default: m.WallzArena })));
 const MoonshotGame = lazy(() => import('./games/moonshot/MoonshotGame').then(m => ({ default: m.MoonshotGame })));
 const CakeStack = lazy(() => import('./games/cake-stack/CakeStack').then(m => ({ default: m.CakeStack })));
+const WordSearch = lazy(() => import('./games/word-search/WordSearch').then(m => ({ default: m.WordSearch })));
+const MiniSudoku = lazy(() => import('./games/mini-sudoku/MiniSudoku').then(m => ({ default: m.MiniSudoku })));
+const QueensGame = lazy(() => import('./games/queens/QueensGame').then(m => ({ default: m.QueensGame })));
+const ArcheryRange = lazy(() => import('./games/archery-range/ArcheryRange').then(m => ({ default: m.ArcheryRange })));
 
 function GameLoadingFallback() {
   return (
@@ -136,6 +140,18 @@ export function App() {
       case 'cake':
       case 'cake-tower':
         return <CakeStack />;
+      case 'word-search':
+      case 'wordsearch':
+        return <WordSearch />;
+      case 'queens':
+      case 'queen':
+        return <QueensGame />;
+      case 'archery-range':
+      case 'archery':
+        return <ArcheryRange />;
+      case 'mini-sudoku':
+      case 'sudoku-6x6':
+        return <MiniSudoku />;
       default:
         return <Home />;
     }

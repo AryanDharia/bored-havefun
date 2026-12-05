@@ -723,6 +723,116 @@ export const GAMES: GameInfo[] = [
       { key: 'R', action: 'Restart Game' }
     ],
     tags: ['cake', 'stack', 'tower', 'arcade', 'baking', 'dessert', 'timing', 'combo', 'pass-and-play', 'casual']
+  },
+  {
+    id: 'word-search',
+    name: 'Word Search',
+    subtitle: 'Classic & Custom Grid Hunt',
+    description: 'Hunt hidden words across 8 directions, create your own custom word search puzzles, and share instant challenge links with friends.',
+    icon: '🔍',
+    badgeColor: '#f97316',
+    category: 'Puzzle',
+    additionalCategories: ['Brain', 'Quick Games'],
+    playerCount: '1 Player • Challenge Link',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–5 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Choose Easy, Medium, Hard, or Expert difficulty — or tap Create Your Own to build a custom puzzle.',
+      'Drag across adjacent letters horizontally, vertically, or diagonally (including backward on Hard/Expert) to highlight hidden words.',
+      'Use limited Hints if you get stuck to reveal the starting letter of an unfound word.',
+      'Tap Challenge to copy a self-contained link so a friend gets the exact same grid and word list.'
+    ],
+    controls: [
+      { key: 'Click / Touch + Drag', action: 'Select Word Sequence' },
+      { key: 'Create Your Own', action: 'Build & Preview Custom Puzzle' },
+      { key: 'Hint', action: 'Highlight Starting Cell' }
+    ],
+    tags: ['word', 'word-search', 'puzzle', 'vocabulary', 'brain', 'custom', 'challenge', 'grid']
+  },
+  {
+    id: 'queens',
+    name: 'Queens',
+    subtitle: 'Daily & Custom Region Logic',
+    description: 'Place exactly N Queens—one in every row, column, and colored region—with no two Queens touching, even diagonally. Includes a custom board creator and friend challenge links!',
+    icon: '👑',
+    badgeColor: '#f59e0b',
+    category: 'Puzzle',
+    additionalCategories: ['Brain', 'Quick Games'],
+    playerCount: '1 Player • Challenge Link',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–4 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Place exactly one Queen in every row, every column, and every colored region.',
+      'No two Queens may touch each other—not even diagonally adjacent cells.',
+      'Non-adjacent Queens may share the same long diagonal.',
+      'Tap once to mark X, tap again to place a Queen, and tap a third time to clear.',
+      'Use Daily Challenge, Random mode (Easy/Medium/Hard), or build & share your own unique-solution board in Create Board.'
+    ],
+    controls: [
+      { key: 'Tap / Click', action: 'Cycle X → Queen → Clear' },
+      { key: 'Create Board', action: 'Paint regions & verify unique solution' },
+      { key: 'Challenge', action: 'Share or load puzzle code / URL' }
+    ],
+    tags: ['queens', 'logic', 'puzzle', 'daily', 'brain', 'regions', 'custom', 'challenge', 'streak']
+  },
+  {
+    id: 'archery-range',
+    name: 'Archery Range',
+    subtitle: 'Precision Bow & Wind Arcade',
+    description: 'Draw your bow, read the wind, and hit bullseyes across Classic, Distance, Moving Targets, Pass & Play, and 22 progressive range challenges!',
+    icon: '🏹',
+    badgeColor: '#22c55e',
+    category: 'Arcade',
+    additionalCategories: ['Quick Games', 'Multiplayer'],
+    playerCount: '1–2 Players',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–4 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Aim by moving your mouse or dragging anywhere on the outdoor archery range.',
+      'Hold mouse button (or touch & hold) to draw your bow and charge shot power, then release to shoot.',
+      'Account for wind speed & direction (shown on the wind sock) and moving targets.',
+      'Score up to 100 points for a Bullseye, build consecutive bullseye streaks, and unlock all 22 challenges.'
+    ],
+    controls: [
+      { key: 'Mouse / Touch Drag', action: 'Aim Bow Angle' },
+      { key: 'Hold & Release', action: 'Charge Power & Shoot Arrow' },
+      { key: 'Aim Guide Toggle', action: 'Show/Hide Beginner Trajectory Arc' }
+    ],
+    tags: ['archery', 'bow', 'arrow', 'target', 'aim', 'wind', 'arcade', 'precision', 'challenges']
+  },
+  {
+    id: 'mini-sudoku',
+    name: 'Mini Sudoku',
+    subtitle: '6×6 Grid • 2×3 Boxes',
+    description: 'Fast, crisp 6×6 Sudoku with six 2×3 rectangular boxes (2 rows × 3 columns), unique-solution puzzles, pencil notes, undo/redo, and a custom 6×6 puzzle builder.',
+    icon: '🔢',
+    badgeColor: '#f97316',
+    category: 'Puzzle',
+    additionalCategories: ['Brain', 'Quick Games'],
+    playerCount: '1 Player • Challenge Link',
+    difficulty: 'Adaptive',
+    estimatedTime: '1–3 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Fill every row, column, and 2×3 rectangular box (2 rows × 3 columns) with digits 1–6 without repeats.',
+      'Tap a cell and use the 1–6 keypad or keyboard to enter numbers or toggle Notes for pencil marks.',
+      'Use Undo, Redo, Erase, and up to 3 Hints per puzzle.',
+      'Open Create 6×6 to build, validate (zero/one/multiple solutions), play, and share your own 6×6 puzzle.'
+    ],
+    controls: [
+      { key: '1–6 / Keypad', action: 'Enter Number or Note' },
+      { key: 'N', action: 'Toggle Notes Mode' },
+      { key: 'Backspace / Del', action: 'Erase Cell' },
+      { key: 'Arrow Keys', action: 'Move Selection' }
+    ],
+    tags: ['sudoku', 'mini-sudoku', '6x6', '3x2', 'puzzle', 'logic', 'brain', 'custom']
   }
 ];
 
