@@ -108,22 +108,45 @@ import {
   buildChallengeUrl as qnBuildChallengeUrl
 } from '../src/games/queens/challengeCodec';
 import {
-  launchArrow as arLaunchArrow,
-  stepArrowPhysics as arStepPhysics,
-  checkArrowTargetHit as arCheckHit,
-  scoreTargetRing as arScoreRing,
-  createTarget as arCreateTarget,
-  updateTargetPosition as arUpdateTarget,
-  computeAimFromPointer as arComputeAim,
-  predictTrajectory as arPredictTraj,
-  BOW_X as AR_BOW_X,
-  BOW_Y as AR_BOW_Y
-} from '../src/games/archery-range/physics';
+  createPlayerArcher as acCreatePlayer,
+  spawnWaveEnemies as acSpawnWave,
+  solveBallisticShot as acSolveBallistic,
+  createCombatArrow as acCreateArrow,
+  stepCombatArrow as acStepArrow,
+  checkArrowHitArcher as acCheckHit,
+  stepEnemyAi as acStepAi,
+  saveCombatStats as acSaveStats
+} from '../src/games/archery-range/combatEngine';
 import {
-  ARCHERY_CHALLENGES as AR_CHALLENGES,
-  saveArcheryRoundResult as arSaveResult,
-  getArcheryStats as arGetStats
-} from '../src/games/archery-range/levels';
+  generateClassicSudokuPuzzle as suGenClassic,
+  isValidClassicPlacement as suValidClassic,
+  findClassicConflicts as suFindClassicConflicts,
+  isClassicBoardSolvedValid as suIsClassicSolved,
+  validateCustomClassicSudoku as suValidateCustomClassic
+} from '../src/games/sudoku/classicSudokuEngine';
+import {
+  BOX_ROWS as MINI_BOX_ROWS,
+  BOX_COLS as MINI_BOX_COLS,
+  generateMiniSudokuPuzzle as suGenMini,
+  isValidPlacement as suValidMini,
+  findBoardConflicts as suFindMiniConflicts,
+  isSolvedBoardValid as suIsMiniSolved,
+  validateCustomMiniSudoku as suValidateCustomMini,
+  getBoxIndex as suMiniBoxIdx
+} from '../src/games/mini-sudoku/miniSudokuEngine';
+import {
+  generateMaze as ttGenMaze,
+  findMazePath as ttFindPath,
+  cellCenter as ttCellCenter
+} from '../src/games/tank-trouble/maze';
+import {
+  stepTank as ttStepTank,
+  stepBullet as ttStepBullet,
+  createBulletFromTank as ttCreateBullet,
+  checkBulletTankHit as ttCheckHit,
+  TANK_RADIUS as TT_RADIUS
+} from '../src/games/tank-trouble/engine';
+import { computeTankAiInput as ttAiInput } from '../src/games/tank-trouble/ai';
 
 console.log('====================================================');
 console.log('🧪 PLAYBREAK AUTOMATED VERIFICATION & QUALITY AUDIT');
@@ -146,16 +169,17 @@ function assert(condition: boolean, desc: string) {
 // TEST SUITE 1: GAME REGISTRY & ROUTING INTEGRITY
 // ----------------------------------------------------
 console.log('📦 TEST SUITE 1: Game Registry & Routes Verification');
-assert(GAMES.length === 34, `All 34 games registered (found ${GAMES.length})`);
+assert(GAMES.length === 33, `All 33 games registered (found ${GAMES.length})`);
+assert(GAMES.filter((g) => g.id === 'sudoku').length === 1, 'Exactly ONE unified Sudoku entry exists in registry');
 
 const requiredGames = [
   'tic-tac-toe', 'rock-paper-scissors', 'snake', 'math-rush', 'memory',
   'connect-four', 'checkers', 'sudoku', 'snakes-and-ladders', 'ludo',
-  'chess', 'pocket-tanks', 'psych', '2048', 'minesweeper',
+  'chess', 'tank-trouble', 'psych', '2048', 'minesweeper',
   'pong', 'breakout', 'reaction-test', 'dots-and-boxes', 'wordle',
   'imposter', 'retro-racing', 'scribble', 'business-tycoon', 'typing-speed-rush',
   'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack', 'word-search',
-  'queens', 'archery-range', 'mini-sudoku'
+  'queens', 'archery-range'
 ];
 
 for (const id of requiredGames) {
@@ -3026,67 +3050,145 @@ assert(
 );
 
 // ----------------------------------------------------
-// TEST SUITE: ARCHERY RANGE PHYSICS, SCORING & PROGRESSION
+// TEST SUITE: ARCHERS COMBAT (THE ARCHERS 2-STYLE AI BATTLE)
 // ----------------------------------------------------
-console.log('\n🏹 TEST SUITE: Archery Range Physics, Collision, Wind & Progression');
+console.log('\n🏹 TEST SUITE: Archers Combat Physics, AI Spawning & Wave Combat');
 
-// 1. Aiming & Launch
-const aimUp = arComputeAim(AR_BOW_X + 200, AR_BOW_Y - 100);
-assert(aimUp < 0, 'Aiming above bow produces negative upward angle');
-const arLow = arLaunchArrow(-0.3, 0.25);
-const arHigh = arLaunchArrow(-0.3, 1.0);
-assert(arHigh.vx > arLow.vx, 'Higher shot power produces faster launch velocity');
+const acPlayer = acCreatePlayer();
+const acWave1 = acSpawnWave(1, 'normal', 1);
+const acWave4 = acSpawnWave(4, 'hard', 20);
+assert(acPlayer.hp === 100 && acPlayer.isPlayer, 'Player archer initializes with 100 HP');
+assert(acWave1.length >= 1, `Wave 1 dynamically spawns AI enemies (found ${acWave1.length})`);
+assert(acWave4.length >= acWave1.length, 'Higher waves increase enemy count/challenge');
 
-// 2. Deterministic Trajectory & Wind Calculation
-let simCalm = arLaunchArrow(-0.35, 0.75);
-let simHeadwind = arLaunchArrow(-0.35, 0.75);
-for (let i = 0; i < 30; i++) {
-  simCalm = arStepPhysics(simCalm, 0, 0.02);
-  simHeadwind = arStepPhysics(simHeadwind, -80, 0.02);
-}
-assert(simHeadwind.x < simCalm.x, 'Headwind reduces horizontal arrow travel distance');
+// Gravity-based trajectory test
+const acShot = acCreateArrow(1, acPlayer, -0.45, 0.8, 28);
+const acStep1 = acStepArrow(acShot, 0.05);
+assert(acStep1.vy > acShot.vy, 'Arrow trajectory experiences downward gravity acceleration');
 
-const guidePts = arPredictTraj(-0.35, 0.75, 0);
-assert(guidePts.length > 5, 'Aiming guide predicts multi-point trajectory arc');
+// AI ballistic solver aims leftward toward player
+const enemy0 = acWave1[0];
+const solvedAi = acSolveBallistic(enemy0.x - 10, enemy0.y - 42, acPlayer.x, acPlayer.y - 36, 0);
+assert(Math.cos(solvedAi.angle) < 0, 'Enemy AI ballistic solver aims leftward toward player');
 
-// 3. Target Collision & Ring Scoring
-assert(arScoreRing(0.05).points === 100 && arScoreRing(0.05).isBullseye, 'Center hit awards 100 Bullseye');
-assert(arScoreRing(0.25).points === 50, 'Inner ring hit awards 50 points');
-assert(arScoreRing(0.45).points === 30, 'Middle ring hit awards 30 points');
-assert(arScoreRing(0.68).points === 20, 'Outer inner ring hit awards 20 points');
-assert(arScoreRing(0.95).points === 10, 'Outer ring hit awards 10 points');
+// Enemy AI fires independently when timer elapses
+let simEnemy = { ...enemy0, aiState: 'drawing' as const, aiTimer: 0.01, aiDrawDuration: 0.5 };
+const aiStepRes = acStepAi(simEnemy, acPlayer, 'normal', 0.05, 50);
+assert(aiStepRes.firedArrow !== null && aiStepRes.firedArrow.owner === 'enemy', 'AI enemy independently draws and fires arrow');
 
-const staticTarget = arCreateTarget(700, 300, 50);
-const crossingArrow = {
-  x: 705,
-  y: 302,
-  prevX: 690,
-  prevY: 300,
-  vx: 600,
-  vy: 40,
-  angle: 0.05,
-  active: true,
+// Player arrow hits enemy (body & headshot)
+const headHitArrow = {
+  id: 2, owner: 'player' as const,
+  x: enemy0.x, y: enemy0.y - 60, prevX: enemy0.x - 10, prevY: enemy0.y - 60,
+  vx: 500, vy: 0, angle: 0, damage: 28, active: true
 };
-const centerHit = arCheckHit(crossingArrow, staticTarget);
-assert(centerHit !== null && centerHit.hit && centerHit.points === 100, 'Swept collision detects Bullseye hit accurately');
+const headRes = acCheckHit(headHitArrow, enemy0);
+assert(headRes !== null && headRes.hit && headRes.headshot && headRes.damage > 28, 'Headshot deals critical 1.8x damage');
 
-// 4. Moving Targets
-const movingTarget = arCreateTarget(740, 280, 45, 70, 2.0, 30, 1.5);
-const movedT1 = arUpdateTarget(movingTarget, 0.5);
-assert(movedT1.y !== movingTarget.baseY && movedT1.x !== movingTarget.baseX, 'Moving target updates both X and Y smoothly over time');
+// Enemy arrow hits player
+const enemyHitArrow = {
+  id: 3, owner: 'enemy' as const,
+  x: acPlayer.x, y: acPlayer.y - 30, prevX: acPlayer.x + 10, prevY: acPlayer.y - 30,
+  vx: -400, vy: 0, angle: Math.PI, damage: 15, active: true
+};
+const playerHitRes = acCheckHit(enemyHitArrow, acPlayer);
+assert(playerHitRes !== null && playerHitRes.hit && playerHitRes.damage === 15, 'Enemy arrow damages player on impact');
 
-// 5. 22 Challenges & Saved Records
-assert(AR_CHALLENGES.length >= 20, `At least 20 challenges configured (found ${AR_CHALLENGES.length})`);
-const savedArchery = arSaveResult({
-  mode: 'classic',
-  score: 640,
-  accuracy: 90,
-  maxBullseyeStreak: 3,
-  arrowsShot: 10,
-  hits: 9,
-});
-assert(savedArchery.stats.bestScores.classic === 640 && savedArchery.isNewBest, 'Saves personal best Classic score locally');
-assert(arGetStats().longestBullseyeStreak >= 3, 'Persists longest bullseye streak locally');
+const savedCombat = acSaveStats(450, 3, 5);
+assert(savedCombat.stats.bestScore >= 450 && savedCombat.stats.bestWave >= 3, 'Persists Archers Combat high score and wave locally');
+
+// ----------------------------------------------------
+// TEST SUITE: UNIFIED SUDOKU (CLASSIC 9x9 & MINI 6x6 2x3 BOXES)
+// ----------------------------------------------------
+console.log('\n🔢 TEST SUITE: Unified Sudoku (Classic 9×9 & Mini 6×6 2×3 Boxes)');
+
+// Classic 9x9
+const classicPuz = suGenClassic('easy');
+assert(classicPuz.clues.length === 9 && classicPuz.solution.length === 9, 'Classic Sudoku generates 9×9 grid');
+assert(suIsClassicSolved(classicPuz.solution), 'Classic Sudoku solution passes 9×9 validation');
+const classicDup = classicPuz.solution.map((r) => [...r]);
+classicDup[0][1] = classicDup[0][0];
+assert(suFindClassicConflicts(classicDup).length >= 2, 'Classic Sudoku detects duplicate conflict in row/box');
+
+// Custom Classic validation rejects invalid/contradictory board
+const badCustomClassic = Array.from({ length: 9 }, () => Array(9).fill(0));
+badCustomClassic[0][0] = 5;
+badCustomClassic[0][1] = 5;
+assert(suValidateCustomClassic(badCustomClassic).valid === false, 'Classic custom validator rejects contradictory clues');
+
+// Mini 6x6 mandatory 2-row x 3-col orientation
+assert(MINI_BOX_ROWS === 2 && MINI_BOX_COLS === 3, 'Mini Sudoku uses 2-row × 3-col subgrids');
+assert(suMiniBoxIdx(0, 2) === 0 && suMiniBoxIdx(0, 3) === 1, 'Vertical separator after column 3 separates Box 0 and Box 1');
+assert(suMiniBoxIdx(1, 0) === 0 && suMiniBoxIdx(2, 0) === 2, 'Horizontal separator after row 2 separates Box 0 and Box 2');
+assert(suMiniBoxIdx(3, 0) === 2 && suMiniBoxIdx(4, 0) === 4, 'Horizontal separator after row 4 separates Box 2 and Box 4');
+
+const miniPuz = suGenMini('medium');
+assert(miniPuz.clues.length === 6 && miniPuz.solution.length === 6, 'Mini Sudoku generates 6×6 grid');
+assert(suIsMiniSolved(miniPuz.solution), 'Mini Sudoku solution passes 6×6 (2×3 box) validation');
+
+// Values in different 2x3 boxes (e.g. (0,0) in Box 0 and (2,1) in Box 2) are NOT box conflicts
+const diffBoxBoard = Array.from({ length: 6 }, () => Array(6).fill(0));
+diffBoxBoard[0][0] = 4;
+assert(suValidMini(diffBoxBoard, 2, 1, 4) === true, 'Values in different 2×3 boxes (row 0 col 0 vs row 2 col 1) are NOT box conflicts');
+// Same 2x3 box (e.g. (0,0) and (1,2)) IS a box conflict
+assert(suValidMini(diffBoxBoard, 1, 2, 4) === false, 'Duplicate in same 2×3 box (row 0 col 0 vs row 1 col 2) IS detected as conflict');
+assert(suValidateCustomMini(miniPuz.clues).valid === true, 'Generated Mini 6×6 puzzle has exactly 1 unique solution');
+
+// ----------------------------------------------------
+// TEST SUITE: TANK TROUBLE MAZE, RICOCHET & AI
+// ----------------------------------------------------
+console.log('\n🛡️ TEST SUITE: Tank Trouble Maze, Ricochet & AI Audit');
+
+const ttMaze1 = ttGenMaze();
+const ttMaze2 = ttGenMaze();
+assert(ttMaze1.walls.length > 0 && ttMaze1.cols === 11 && ttMaze1.rows === 7, 'Generates 11×7 rectangular maze with walls');
+assert(
+  ttFindPath(ttMaze1, 0, 0, ttMaze1.rows - 1, ttMaze1.cols - 1).length > 0,
+  'Maze guarantees playable connected path between corners'
+);
+assert(
+  JSON.stringify(ttMaze1.horizontalWalls) !== JSON.stringify(ttMaze2.horizontalWalls) ||
+  JSON.stringify(ttMaze1.verticalWalls) !== JSON.stringify(ttMaze2.verticalWalls),
+  'Generates varied maze layouts across rounds'
+);
+
+const p1Spawn = ttCellCenter(0, 3, ttMaze1.cellSize);
+const p2Spawn = ttCellCenter(10, 3, ttMaze1.cellSize);
+const tank1 = {
+  id: 0, name: 'P1', x: p1Spawn.x, y: p1Spawn.y, angle: 0, turretAngle: 0,
+  radius: TT_RADIUS, hp: 3, maxHp: 3, color: '#f97316', accentColor: '#fdba74',
+  isAi: false, fireCooldown: 0, alive: true, hitFlash: 0
+};
+const tank2 = {
+  id: 1, name: 'AI', x: p2Spawn.x, y: p2Spawn.y, angle: Math.PI, turretAngle: Math.PI,
+  radius: TT_RADIUS, hp: 3, maxHp: 3, color: '#0ea5e9', accentColor: '#7dd3fc',
+  isAi: true, fireCooldown: 0, alive: true, hitFlash: 0
+};
+
+// Tank wall collision: driving straight into outer left wall stays inside arena
+const wallTestTank = { ...tank1, x: 18, y: p1Spawn.y, angle: Math.PI };
+const steppedLeft = ttStepTank(wallTestTank, { forward: 1, turn: 0, shoot: false }, ttMaze1, 0.2);
+assert(steppedLeft.x >= TT_RADIUS, 'Tank cannot pass through solid outer maze walls');
+
+// Bullet ricochet against top boundary wall
+const ricochetBullet = {
+  id: 1, ownerId: 0, x: 100, y: 12, vx: 120, vy: -280,
+  radius: 4.5, bouncesLeft: 5, life: 4, age: 0.3, color: '#fff'
+};
+const bouncedRes = ttStepBullet(ricochetBullet, ttMaze1, 0.05);
+assert(bouncedRes.bounced === true && bouncedRes.bullet !== null && bouncedRes.bullet.vy > 0, 'Bullet ricochets cleanly off maze wall with inverted velocity');
+
+// Bullet-tank hit detection
+const directBullet = ttCreateBullet(tank1, 99, ttMaze1);
+assert(directBullet !== null, 'Tank fires bullet from barrel');
+if (directBullet) {
+  const hittingBullet = { ...directBullet, x: tank2.x, y: tank2.y, age: 0.5 };
+  assert(ttCheckHit(hittingBullet, tank2) === true, 'Bullet collision detects hit on opponent tank');
+}
+
+// AI navigation output
+const aiCmd = ttAiInput(tank2, tank1, [], ttMaze1, 'normal', 1.0);
+assert(typeof aiCmd.forward === 'number' && typeof aiCmd.turn === 'number', 'AI computes valid navigation and aiming commands');
 
 console.log('\n====================================================');
 console.log(`SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
@@ -3111,22 +3213,45 @@ import {
   buildChallengeUrl as qnBuildChallengeUrl
 } from '../src/games/queens/challengeCodec';
 import {
-  launchArrow as arLaunchArrow,
-  stepArrowPhysics as arStepPhysics,
-  checkArrowTargetHit as arCheckHit,
-  scoreTargetRing as arScoreRing,
-  createTarget as arCreateTarget,
-  updateTargetPosition as arUpdateTarget,
-  computeAimFromPointer as arComputeAim,
-  predictTrajectory as arPredictTraj,
-  BOW_X as AR_BOW_X,
-  BOW_Y as AR_BOW_Y
-} from '../src/games/archery-range/physics';
+  createPlayerArcher as acCreatePlayer,
+  spawnWaveEnemies as acSpawnWave,
+  solveBallisticShot as acSolveBallistic,
+  createCombatArrow as acCreateArrow,
+  stepCombatArrow as acStepArrow,
+  checkArrowHitArcher as acCheckHit,
+  stepEnemyAi as acStepAi,
+  saveCombatStats as acSaveStats
+} from '../src/games/archery-range/combatEngine';
 import {
-  ARCHERY_CHALLENGES as AR_CHALLENGES,
-  saveArcheryRoundResult as arSaveResult,
-  getArcheryStats as arGetStats
-} from '../src/games/archery-range/levels';
+  generateClassicSudokuPuzzle as suGenClassic,
+  isValidClassicPlacement as suValidClassic,
+  findClassicConflicts as suFindClassicConflicts,
+  isClassicBoardSolvedValid as suIsClassicSolved,
+  validateCustomClassicSudoku as suValidateCustomClassic
+} from '../src/games/sudoku/classicSudokuEngine';
+import {
+  BOX_ROWS as MINI_BOX_ROWS,
+  BOX_COLS as MINI_BOX_COLS,
+  generateMiniSudokuPuzzle as suGenMini,
+  isValidPlacement as suValidMini,
+  findBoardConflicts as suFindMiniConflicts,
+  isSolvedBoardValid as suIsMiniSolved,
+  validateCustomMiniSudoku as suValidateCustomMini,
+  getBoxIndex as suMiniBoxIdx
+} from '../src/games/mini-sudoku/miniSudokuEngine';
+import {
+  generateMaze as ttGenMaze,
+  findMazePath as ttFindPath,
+  cellCenter as ttCellCenter
+} from '../src/games/tank-trouble/maze';
+import {
+  stepTank as ttStepTank,
+  stepBullet as ttStepBullet,
+  createBulletFromTank as ttCreateBullet,
+  checkBulletTankHit as ttCheckHit,
+  TANK_RADIUS as TT_RADIUS
+} from '../src/games/tank-trouble/engine';
+import { computeTankAiInput as ttAiInput } from '../src/games/tank-trouble/ai';
 
 console.log('====================================================');
 

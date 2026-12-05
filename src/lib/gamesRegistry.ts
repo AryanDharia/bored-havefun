@@ -191,24 +191,29 @@ export const GAMES: GameInfo[] = [
   {
     id: 'sudoku',
     name: 'Sudoku',
-    description: 'Pristine 9x9 logic puzzle generator with conflict hints, notes, and 3 difficulty tiers.',
+    subtitle: 'Classic 9×9 & Mini 6×6',
+    description: 'Choose your Sudoku challenge — Classic 9×9 or Mini 6×6.',
     icon: '🔢',
+    badgeColor: '#f97316',
     category: 'Puzzle',
-    additionalCategories: ['Brain'],
-    playerCount: '1 Player',
-    difficulty: 'Hard',
-    estimatedTime: '5 min',
-    tier: 2,
+    additionalCategories: ['Brain', 'Quick Games'],
+    playerCount: '1 Player • Challenge Link',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–5 min',
+    featured: true,
+    tier: 1,
     howToPlay: [
-      'Fill each row, column, and 3x3 box with digits 1 through 9 without repeating.',
-      'Select a cell and click a number or use keyboard 1-9.',
-      'Use pencil notes for candidates and the Hint button if you get stuck.'
+      'Choose Classic Sudoku (9×9 with 3×3 subgrids) or Mini Sudoku (6×6 with 2-row × 3-column boxes).',
+      'Fill each row, column, and box without repeating digits (1–9 or 1–6).',
+      'Use pencil Notes, Undo/Redo, Hints, Pause/Resume, or build your own validated custom puzzle.'
     ],
     controls: [
-      { key: 'Click cell', action: 'Select cell' },
-      { key: '1–9 / Backspace', action: 'Enter or erase number' }
+      { key: 'Click / Tap', action: 'Select cell' },
+      { key: '1–9 / Backspace', action: 'Enter or erase number' },
+      { key: 'N', action: 'Toggle Notes mode' },
+      { key: 'Arrow Keys', action: 'Move selection' }
     ],
-    tags: ['logic', 'numbers', 'puzzle', 'grid']
+    tags: ['sudoku', 'mini-sudoku', 'classic', '6x6', '9x9', 'logic', 'numbers', 'puzzle', 'grid', 'custom']
   },
   {
     id: 'snakes-and-ladders',
@@ -283,26 +288,31 @@ export const GAMES: GameInfo[] = [
     tags: ['chess', 'grandmaster', 'tactics', 'strategy']
   },
   {
-    id: 'pocket-tanks',
-    name: 'Pocket Tanks',
-    description: 'Ballistic artillery duel with deformable terrain, angle & power gauges, and gravity.',
-    icon: '🚀',
+    id: 'tank-trouble',
+    name: 'Tank Trouble',
+    subtitle: 'Maze Ricochet Tank Battle',
+    description: 'Navigate procedural maze corridors, bounce ricochet shots off walls, and outsmart AI or local rivals in real-time tank combat!',
+    icon: '🛡️',
+    badgeColor: '#f97316',
     category: 'Arcade',
     additionalCategories: ['Multiplayer', 'Quick Games'],
     playerCount: '1–2 Players',
-    difficulty: 'Medium',
-    estimatedTime: '4 min',
-    tier: 3,
+    difficulty: 'Adaptive',
+    estimatedTime: '2–4 min',
+    featured: true,
+    tier: 1,
     howToPlay: [
-      'Adjust your barrel aim angle (0° to 180°) and launch velocity (power).',
-      'Account for gravity and terrain obstacles.',
-      'Direct and blast-radius hits deal damage to the opposing tank!'
+      'Drive through procedurally generated maze corridors and line up direct or bank-shot ricochets off walls.',
+      'Play Single Player vs AI (Easy, Normal, Hard) or Local 2-Player simultaneous battle.',
+      'Avoid getting hit by your own bouncing shells after they leave your barrel!',
+      'First tank to win 3 rounds takes the match.'
     ],
     controls: [
-      { key: 'Angle & Power sliders', action: 'Tune trajectory' },
-      { key: 'FIRE button / Space', action: 'Launch missile' }
+      { key: 'WASD + Space', action: 'Player 1 Move & Fire' },
+      { key: 'Arrows + Enter', action: 'Player 2 Move & Fire (2P)' },
+      { key: 'Touch Pad + Fire', action: 'Mobile Controls' }
     ],
-    tags: ['artillery', 'physics', 'tanks', 'trajectories']
+    tags: ['tank', 'tank-trouble', 'maze', 'ricochet', 'arcade', 'multiplayer', 'ai', 'battle']
   },
   {
     id: 'psych',
@@ -781,58 +791,30 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: 'archery-range',
-    name: 'Archery Range',
-    subtitle: 'Precision Bow & Wind Arcade',
-    description: 'Draw your bow, read the wind, and hit bullseyes across Classic, Distance, Moving Targets, Pass & Play, and 22 progressive range challenges!',
+    name: 'Archers Combat',
+    subtitle: 'Physics Bow Battle vs AI',
+    description: 'Battle waves of dynamically spawned AI enemy archers! Aim with real gravity trajectories, land critical headshots, and survive escalating waves.',
     icon: '🏹',
-    badgeColor: '#22c55e',
+    badgeColor: '#f97316',
     category: 'Arcade',
-    additionalCategories: ['Quick Games', 'Multiplayer'],
-    playerCount: '1–2 Players',
+    additionalCategories: ['Quick Games'],
+    playerCount: '1 Player',
     difficulty: 'Adaptive',
-    estimatedTime: '2–4 min',
+    estimatedTime: '2–5 min',
     featured: true,
     tier: 1,
     howToPlay: [
-      'Aim by moving your mouse or dragging anywhere on the outdoor archery range.',
-      'Hold mouse button (or touch & hold) to draw your bow and charge shot power, then release to shoot.',
-      'Account for wind speed & direction (shown on the wind sock) and moving targets.',
-      'Score up to 100 points for a Bullseye, build consecutive bullseye streaks, and unlock all 22 challenges.'
+      'Aim anywhere on the battlefield and hold mouse button or touch to draw your bow.',
+      'Release to fire gravity-driven arrows at dynamically spawned AI enemy archers.',
+      'Enemy archers calculate ballistic trajectories and attack independently—take them down fast!',
+      'Headshots deal 1.8× critical damage. Clearing each wave heals +20 HP.'
     ],
     controls: [
       { key: 'Mouse / Touch Drag', action: 'Aim Bow Angle' },
-      { key: 'Hold & Release', action: 'Charge Power & Shoot Arrow' },
-      { key: 'Aim Guide Toggle', action: 'Show/Hide Beginner Trajectory Arc' }
+      { key: 'Hold & Release', action: 'Draw & Fire Arrow' },
+      { key: 'Aim Guide Toggle', action: 'Show/Hide Short Trajectory Preview' }
     ],
-    tags: ['archery', 'bow', 'arrow', 'target', 'aim', 'wind', 'arcade', 'precision', 'challenges']
-  },
-  {
-    id: 'mini-sudoku',
-    name: 'Mini Sudoku',
-    subtitle: '6×6 Grid • 2×3 Boxes',
-    description: 'Fast, crisp 6×6 Sudoku with six 2×3 rectangular boxes (2 rows × 3 columns), unique-solution puzzles, pencil notes, undo/redo, and a custom 6×6 puzzle builder.',
-    icon: '🔢',
-    badgeColor: '#f97316',
-    category: 'Puzzle',
-    additionalCategories: ['Brain', 'Quick Games'],
-    playerCount: '1 Player • Challenge Link',
-    difficulty: 'Adaptive',
-    estimatedTime: '1–3 min',
-    featured: true,
-    tier: 1,
-    howToPlay: [
-      'Fill every row, column, and 2×3 rectangular box (2 rows × 3 columns) with digits 1–6 without repeats.',
-      'Tap a cell and use the 1–6 keypad or keyboard to enter numbers or toggle Notes for pencil marks.',
-      'Use Undo, Redo, Erase, and up to 3 Hints per puzzle.',
-      'Open Create 6×6 to build, validate (zero/one/multiple solutions), play, and share your own 6×6 puzzle.'
-    ],
-    controls: [
-      { key: '1–6 / Keypad', action: 'Enter Number or Note' },
-      { key: 'N', action: 'Toggle Notes Mode' },
-      { key: 'Backspace / Del', action: 'Erase Cell' },
-      { key: 'Arrow Keys', action: 'Move Selection' }
-    ],
-    tags: ['sudoku', 'mini-sudoku', '6x6', '3x2', 'puzzle', 'logic', 'brain', 'custom']
+    tags: ['archers', 'archery', 'combat', 'bow', 'arrow', 'ai', 'waves', 'physics', 'arcade']
   }
 ];
 

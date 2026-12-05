@@ -16,7 +16,7 @@ const Sudoku = lazy(() => import('./games/sudoku/Sudoku').then(m => ({ default: 
 const SnakesAndLadders = lazy(() => import('./games/snakes-ladders/SnakesAndLadders').then(m => ({ default: m.SnakesAndLadders })));
 const Ludo = lazy(() => import('./games/ludo/Ludo').then(m => ({ default: m.Ludo })));
 const Chess = lazy(() => import('./games/chess/Chess').then(m => ({ default: m.Chess })));
-const PocketTanks = lazy(() => import('./games/pocket-tanks/PocketTanks').then(m => ({ default: m.PocketTanks })));
+const TankTrouble = lazy(() => import('./games/tank-trouble/TankTrouble').then(m => ({ default: m.TankTrouble })));
 const PsychGame = lazy(() => import('./games/psych/PsychGame').then(m => ({ default: m.PsychGame })));
 const Game2048 = lazy(() => import('./games/game-2048/Game2048').then(m => ({ default: m.Game2048 })));
 const Minesweeper = lazy(() => import('./games/minesweeper/Minesweeper').then(m => ({ default: m.Minesweeper })));
@@ -36,7 +36,6 @@ const WallzArena = lazy(() => import('./games/wallz/WallzArena').then(m => ({ de
 const MoonshotGame = lazy(() => import('./games/moonshot/MoonshotGame').then(m => ({ default: m.MoonshotGame })));
 const CakeStack = lazy(() => import('./games/cake-stack/CakeStack').then(m => ({ default: m.CakeStack })));
 const WordSearch = lazy(() => import('./games/word-search/WordSearch').then(m => ({ default: m.WordSearch })));
-const MiniSudoku = lazy(() => import('./games/mini-sudoku/MiniSudoku').then(m => ({ default: m.MiniSudoku })));
 const QueensGame = lazy(() => import('./games/queens/QueensGame').then(m => ({ default: m.QueensGame })));
 const ArcheryRange = lazy(() => import('./games/archery-range/ArcheryRange').then(m => ({ default: m.ArcheryRange })));
 
@@ -75,6 +74,8 @@ export function App() {
       case 'checkers':
         return <Checkers />;
       case 'sudoku':
+      case 'mini-sudoku':
+      case 'sudoku-6x6':
         return <Sudoku />;
       case 'snakes-and-ladders':
         return <SnakesAndLadders />;
@@ -82,8 +83,9 @@ export function App() {
         return <Ludo />;
       case 'chess':
         return <Chess />;
+      case 'tank-trouble':
       case 'pocket-tanks':
-        return <PocketTanks />;
+        return <TankTrouble />;
       case 'psych':
         return <PsychGame />;
       case '2048':
@@ -149,9 +151,6 @@ export function App() {
       case 'archery-range':
       case 'archery':
         return <ArcheryRange />;
-      case 'mini-sudoku':
-      case 'sudoku-6x6':
-        return <MiniSudoku />;
       default:
         return <Home />;
     }
