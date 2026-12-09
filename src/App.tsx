@@ -38,6 +38,7 @@ const CakeStack = lazy(() => import('./games/cake-stack/CakeStack').then(m => ({
 const WordSearch = lazy(() => import('./games/word-search/WordSearch').then(m => ({ default: m.WordSearch })));
 const QueensGame = lazy(() => import('./games/queens/QueensGame').then(m => ({ default: m.QueensGame })));
 const ArcheryRange = lazy(() => import('./games/archery-range/ArcheryRange').then(m => ({ default: m.ArcheryRange })));
+const FormulaApex = lazy(() => import('./games/formula-apex/FormulaApex').then(m => ({ default: m.FormulaApex })));
 
 function GameLoadingFallback() {
   return (
@@ -151,6 +152,8 @@ export function App() {
       case 'archery-range':
       case 'archery':
         return <ArcheryRange />;
+      case 'formula-apex':
+        return <FormulaApex />;
       default:
         return <Home />;
     }

@@ -815,6 +815,34 @@ export const GAMES: GameInfo[] = [
       { key: 'Aim Guide Toggle', action: 'Show/Hide Short Trajectory Preview' }
     ],
     tags: ['archers', 'archery', 'combat', 'bow', 'arrow', 'ai', 'waves', 'physics', 'arcade']
+  },
+  {
+    id: 'formula-apex',
+    name: 'Formula Apex',
+    subtitle: 'Pseudo-3D Circuit Time Trial',
+    description: 'Race an Interlagos-inspired pseudo-3D circuit! Master the 7-speed gearbox, dynamic racing line, 150/100/50m braking boards, and beat your own ghost car.',
+    icon: '🏎️',
+    badgeColor: '#ef4444',
+    category: 'Arcade',
+    additionalCategories: ['Quick Games'],
+    playerCount: '1 Player',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–5 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Choose your PlayBreak Formula team and driver, then cross the Start/Finish line to begin timed laps.',
+      'Follow the dynamic racing line: Green = full throttle, Yellow = lift, Red = brake zone.',
+      'Watch the 150m, 100m, and 50m braking boards; carrying too much speed causes understeer.',
+      'Set a personal best lap to race against your translucent Ghost Car and save your time to the local leaderboard.'
+    ],
+    controls: [
+      { key: '↑ / W', action: 'Accelerate' },
+      { key: '↓ / S', action: 'Brake' },
+      { key: '← / → or A / D', action: 'Steer' },
+      { key: 'L / C / M / R', action: 'Line / Tilt / Mute / Restart' }
+    ],
+    tags: ['formula', 'racing', 'f1', 'interlagos', 'arcade', 'time-trial', 'ghost', 'pseudo-3d']
   }
 ];
 

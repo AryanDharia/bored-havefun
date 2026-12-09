@@ -147,6 +147,24 @@ import {
   TANK_RADIUS as TT_RADIUS
 } from '../src/games/tank-trouble/engine';
 import { computeTankAiInput as ttAiInput } from '../src/games/tank-trouble/ai';
+import {
+  TRACK as faTrack,
+  TEAMS as faTeams,
+  buildMinimapData as faBuildMinimap
+} from '../src/games/formula-apex/trackData';
+import {
+  createAiGrid as faCreateAiGrid,
+  stepAiRacers as faStepAiRacers
+} from '../src/games/formula-apex/aiRacers';
+import {
+  createInitialCarState as faInitCar,
+  createInitialTimer as faInitTimer,
+  GhostRecorder as faGhostRec,
+  stepPhysics as faStepPhysics,
+  computeGear as faComputeGear,
+  getThermalLevel as faThermalLevel,
+  formatLapTime as faFormatTime
+} from '../src/games/formula-apex/physics';
 
 console.log('====================================================');
 console.log('🧪 PLAYBREAK AUTOMATED VERIFICATION & QUALITY AUDIT');
@@ -169,7 +187,7 @@ function assert(condition: boolean, desc: string) {
 // TEST SUITE 1: GAME REGISTRY & ROUTING INTEGRITY
 // ----------------------------------------------------
 console.log('📦 TEST SUITE 1: Game Registry & Routes Verification');
-assert(GAMES.length === 33, `All 33 games registered (found ${GAMES.length})`);
+assert(GAMES.length === 34, `All 34 games registered (found ${GAMES.length})`);
 assert(GAMES.filter((g) => g.id === 'sudoku').length === 1, 'Exactly ONE unified Sudoku entry exists in registry');
 
 const requiredGames = [
@@ -179,7 +197,7 @@ const requiredGames = [
   'pong', 'breakout', 'reaction-test', 'dots-and-boxes', 'wordle',
   'imposter', 'retro-racing', 'scribble', 'business-tycoon', 'typing-speed-rush',
   'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack', 'word-search',
-  'queens', 'archery-range'
+  'queens', 'archery-range', 'formula-apex'
 ];
 
 for (const id of requiredGames) {
@@ -3220,6 +3238,69 @@ if (directBullet) {
 const aiCmd = ttAiInput(tank2, tank1, [], ttMaze1, 'normal', 1.0);
 assert(typeof aiCmd.forward === 'number' && typeof aiCmd.turn === 'number', 'AI computes valid navigation and aiming commands');
 
+// ----------------------------------------------------
+// TEST SUITE: FORMULA APEX PSEUDO-3D RACING ENGINE
+// ----------------------------------------------------
+console.log('\n🏎️ TEST SUITE: Formula Apex Circuit, Gearbox, Physics & Ghost Audit');
+
+const faMinimap = faBuildMinimap();
+assert(faTrack.n === 862 && faTrack.length === 4309, `MIT Interlagos circuit loaded (${faTrack.n} segments, ${faTrack.length}m)`);
+assert(faMinimap.points.length === faTrack.n, 'Minimap geometry matches circuit segment count');
+
+assert(faComputeGear(0) === 0, 'Stationary car is in Neutral (Gear N)');
+assert(faComputeGear(10) === 1 && faComputeGear(85) === 7, 'Automatic 7-speed gearbox shifts from Gear 1 up to Gear 7');
+
+const faOpts = {
+  racingLine: true,
+  cameraMode: 'tilt' as const,
+  assist: true,
+  touchSides: 'normal' as const,
+  graphics: 'high' as const,
+  ghost: true,
+  muted: false,
+  radioMuted: false,
+};
+const faCar = faInitCar();
+const faTimer = faInitTimer();
+const faGhost = new faGhostRec();
+for (let i = 0; i < 360; i++) {
+  faStepPhysics(faCar, { left: false, right: false, throttle: true, brake: false }, faOpts, faTimer, faGhost, 1 / 120);
+}
+assert(faCar.v > 75 && faCar.gear >= 6, 'Car accelerates smoothly through gears');
+
+const vBeforeBrake = faCar.v;
+for (let i = 0; i < 60; i++) {
+  faStepPhysics(faCar, { left: false, right: false, throttle: false, brake: true }, faOpts, faTimer, faGhost, 1 / 120);
+}
+assert(faCar.v < vBeforeBrake && faCar.brake > 0, 'Braking decelerates car and triggers brake state');
+
+faCar.d = 14;
+faStepPhysics(faCar, { left: false, right: false, throttle: true, brake: false }, faOpts, faTimer, faGhost, 1 / 120);
+assert(faCar.surface === 'grass', 'Detects off-track grass surface outside runoff');
+
+faCar.d = 28;
+const wallEv = faStepPhysics(faCar, { left: false, right: false, throttle: false, brake: false }, faOpts, faTimer, faGhost, 1 / 120);
+assert(wallEv.hitWall === true && faCar.notice === 'Hit the Wall!', 'Barrier collision bounces car and triggers wall notice');
+
+assert(faThermalLevel(0, 10) === 0, 'Slow approach on straight shows green thermal racing line');
+assert(faFormatTime(65.481) === '1:05.481', 'Formats lap time to M:SS.mmm');
+const freshGhost = new faGhostRec();
+freshGhost.recordAtTime(0, 100, 0.2, 0);
+freshGhost.recordAtTime(0.1, 108, -0.3, 0.05);
+freshGhost.commitBest();
+const ghostSample = freshGhost.sampleAt(0.05);
+assert(ghostSample !== null && ghostSample.s > 100 && ghostSample.s < 108, 'Ghost sampler interpolates recorded frames');
+
+const aiGrid = faCreateAiGrid({ team: faTeams[0], driver: faTeams[0].drivers[0] });
+assert(aiGrid.length === 5, 'Quick Race spawns 5 AI opponents on staggered grid (6 cars total)');
+const aiStartS = aiGrid.map((a) => a.s);
+for (let step = 0; step < 240; step++) {
+  faStepAiRacers(aiGrid, faCar, 0, step / 120, 3, 1 / 120);
+}
+assert(aiGrid.every((a, idx) => a.s !== aiStartS[idx] && a.v > 20), 'All 5 AI racers launch off grid and accelerate along circuit');
+assert(aiGrid.every((a) => Math.abs(a.d) <= 7.8), 'All AI racers remain inside road boundaries');
+assert(faTeams.length === 9 && faTeams.every((t) => Boolean(t.spriteFolder)), 'All 9 teams have assigned sprite folders');
+
 console.log('\n====================================================');
 console.log(`SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
 import {
@@ -3282,6 +3363,24 @@ import {
   TANK_RADIUS as TT_RADIUS
 } from '../src/games/tank-trouble/engine';
 import { computeTankAiInput as ttAiInput } from '../src/games/tank-trouble/ai';
+import {
+  TRACK as faTrack,
+  TEAMS as faTeams,
+  buildMinimapData as faBuildMinimap
+} from '../src/games/formula-apex/trackData';
+import {
+  createAiGrid as faCreateAiGrid,
+  stepAiRacers as faStepAiRacers
+} from '../src/games/formula-apex/aiRacers';
+import {
+  createInitialCarState as faInitCar,
+  createInitialTimer as faInitTimer,
+  GhostRecorder as faGhostRec,
+  stepPhysics as faStepPhysics,
+  computeGear as faComputeGear,
+  getThermalLevel as faThermalLevel,
+  formatLapTime as faFormatTime
+} from '../src/games/formula-apex/physics';
 
 console.log('====================================================');
 
