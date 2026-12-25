@@ -12,6 +12,7 @@
     "test:auction": "npx tsx scripts/test-auction.ts",
     "test:word-search": "npx tsx scripts/test-word-search.ts",
     "test:mini-sudoku": "npx tsx scripts/test-mini-sudoku.ts",
+    "test:mini-golf": "npx tsx scripts/test-mini-golf.ts",
     "test": "npx tsx scripts/verify-games.ts && npx tsx scripts/test-room-lifecycle.ts && npx tsx scripts/test-auction.ts && npx tsx scripts/test-word-search.ts && npx tsx scripts/test-mini-sudoku.ts",
     "preview": "vite preview",
     "start:server": "npx tsx server/server.ts"

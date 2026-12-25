@@ -39,6 +39,10 @@ const WordSearch = lazy(() => import('./games/word-search/WordSearch').then(m =>
 const QueensGame = lazy(() => import('./games/queens/QueensGame').then(m => ({ default: m.QueensGame })));
 const ArcheryRange = lazy(() => import('./games/archery-range/ArcheryRange').then(m => ({ default: m.ArcheryRange })));
 const FormulaApex = lazy(() => import('./games/formula-apex/FormulaApex').then(m => ({ default: m.FormulaApex })));
+const WhackAMole = lazy(() => import('./games/whack-a-mole/WhackAMole').then(m => ({ default: m.WhackAMole })));
+const BaseballArcade = lazy(() => import('./games/baseball-arcade/BaseballArcade').then(m => ({ default: m.BaseballArcade })));
+const MiniGolfArcade = lazy(() => import('./games/mini-golf/MiniGolfArcade').then(m => ({ default: m.MiniGolfArcade })));
+const AirHockey = lazy(() => import('./games/air-hockey/AirHockey').then(m => ({ default: m.AirHockey })));
 
 function GameLoadingFallback() {
   return (
@@ -154,6 +158,22 @@ export function App() {
         return <ArcheryRange />;
       case 'formula-apex':
         return <FormulaApex />;
+      case 'whack-a-mole':
+      case 'whackamole':
+      case 'whack':
+        return <WhackAMole />;
+      case 'baseball-arcade':
+      case 'baseball':
+        return <BaseballArcade />;
+      case 'mini-golf':
+      case 'mini-golf-arcade':
+      case 'minigolf':
+      case 'golf':
+        return <MiniGolfArcade />;
+      case 'air-hockey':
+      case 'airhockey':
+      case 'hockey':
+        return <AirHockey />;
       default:
         return <Home />;
     }

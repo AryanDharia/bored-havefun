@@ -843,6 +843,116 @@ export const GAMES: GameInfo[] = [
       { key: 'L / C / M / R', action: 'Line / Tilt / Mute / Restart' }
     ],
     tags: ['formula', 'racing', 'f1', 'interlagos', 'arcade', 'time-trial', 'ghost', 'pseudo-3d']
+  },
+  {
+    id: 'whack-a-mole',
+    name: 'Whack-a-Mole',
+    subtitle: 'Classic Reflex Arcade',
+    description: 'Bonk mischievous moles as they pop from the burrows! Chain combos, snatch Golden & Fast moles, and dodge Bomb moles across Classic, Survival, and Practice modes.',
+    icon: '🔨',
+    badgeColor: '#f59e0b',
+    category: 'Arcade',
+    additionalCategories: ['Quick Games'],
+    playerCount: '1 Player',
+    difficulty: 'Adaptive',
+    estimatedTime: '1–2 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Tap or click moles as soon as they pop up from the 3×3 grid of burrows.',
+      'Build consecutive hits for combo multipliers up to ×5. Golden moles award +50 bonus points and Fast moles give +25.',
+      'Avoid Bomb moles—hitting them deducts 30 points in Classic or costs a life in Survival.',
+      'Choose Classic (60s blitz), Survival (5 lives), or Practice (no timer or penalties).'
+    ],
+    controls: [
+      { key: 'Click / Tap', action: 'Whack Mole' },
+      { key: 'P / Esc', action: 'Pause / Resume' },
+      { key: 'R', action: 'Restart After Game Over' }
+    ],
+    tags: ['whack-a-mole', 'whack', 'mole', 'reflex', 'arcade', 'quick', 'combo', 'survival', 'practice']
+  },
+  {
+    id: 'baseball-arcade',
+    name: 'Baseball Arcade',
+    subtitle: 'Behind-the-Plate Batting',
+    description: 'Step up to the plate in a behind-the-batter stadium view! Time fastballs, slowballs, curveballs, and changeups to launch massive home runs across Classic, Home Run Challenge, and Practice modes.',
+    icon: '⚾',
+    badgeColor: '#ef4444',
+    category: 'Arcade',
+    additionalCategories: ['Quick Games'],
+    playerCount: '1 Player',
+    difficulty: 'Adaptive',
+    estimatedTime: '1–3 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Watch the pitcher from behind the batter and judge the incoming pitch speed and break.',
+      'Press Space, click, or tap the SWING button right as the baseball crosses home plate.',
+      'Perfect timing crushes a home run; early pulls left, late pushes right, and very early/late fouls off.',
+      'Choose Classic (3 strikes), Home Run Challenge (60s blitz), or Practice (live timing feedback in ms).'
+    ],
+    controls: [
+      { key: 'Space / Click / Tap', action: 'Swing Bat' },
+      { key: 'P / Esc', action: 'Pause / Resume' },
+      { key: 'R', action: 'Restart Match' }
+    ],
+    tags: ['baseball', 'batting', 'homerun', 'sports', 'arcade', 'timing', 'stadium', 'quick']
+  },
+  {
+    id: 'air-hockey',
+    name: 'Air Hockey',
+    subtitle: 'Neon Arcade Table',
+    description: 'Fast-paced top-down arcade air hockey! Substepped puck physics, smart predictive AI across 3 difficulties, Local 2-Player mode on shared desktop or phone, and solo Practice mode.',
+    icon: '🏒',
+    badgeColor: '#0ea5e9',
+    category: 'Arcade',
+    additionalCategories: ['Multiplayer', 'Quick Games', 'Party'],
+    playerCount: '1–2 Players',
+    difficulty: 'Adaptive',
+    estimatedTime: '2–4 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Strike the puck into the opponent’s glowing goal while defending your own.',
+      'Play solo vs predictive AI (Easy, Normal, Hard), Local 2-Player on one device, or Practice mode to hit the top Target Zone.',
+      'Default match is First to 7 goals; customize to 5, 7, or 10 from the menu.',
+      'Keep your paddle inside your half and use bank shots off the side rails and rounded corners!'
+    ],
+    controls: [
+      { key: 'Mouse / Drag / WASD', action: 'Player 1 Paddle (Bottom)' },
+      { key: 'Arrow Keys / Top Touch', action: 'Player 2 Paddle (Local 2P)' },
+      { key: 'P / Esc', action: 'Pause / Resume' },
+      { key: 'R', action: 'Rematch After Game Over' }
+    ],
+    tags: ['air-hockey', 'hockey', 'puck', 'arcade', 'multiplayer', '2-player', 'ai', 'sports', 'quick']
+  },
+  {
+    id: 'mini-golf',
+    name: 'Mini Golf Arcade',
+    subtitle: '9-Hole Physics Course',
+    description: 'Pull back, aim off banked walls, and putt through windmills, moving blockers, bridges, tunnels, and sand traps across 9 handcrafted miniature golf holes!',
+    icon: '⛳',
+    badgeColor: '#22c55e',
+    category: 'Arcade',
+    additionalCategories: ['Quick Games'],
+    playerCount: '1 Player',
+    difficulty: 'Adaptive',
+    estimatedTime: '3–6 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Click or touch and drag backwards anywhere on the course to set shot direction and power.',
+      'Release to putt the ball! Stronger pulls travel farther; use the dotted reflection guide for bank shots.',
+      'Navigate bumpers, ramps, slopes, sand traps, water hazards, bridges, tunnels, rotating windmills, and moving obstacles.',
+      'Play Classic Course (9 holes in sequence), Quick Play (single random hole), or Practice Mode (unlimited strokes).'
+    ],
+    controls: [
+      { key: 'Click / Touch + Drag', action: 'Aim & Set Shot Power' },
+      { key: 'Release', action: 'Putt Ball' },
+      { key: 'R', action: 'Restart Current Hole' },
+      { key: 'P / Esc', action: 'Pause / Resume' }
+    ],
+    tags: ['mini-golf', 'golf', 'putting', 'physics', 'sports', 'arcade', 'windmill', 'courses', 'par', 'quick']
   }
 ];
 

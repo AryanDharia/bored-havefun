@@ -166,6 +166,49 @@ import {
   formatLapTime as faFormatTime
 } from '../src/games/formula-apex/physics';
 
+import {
+  createInitialGameState as wamCreateState,
+  getDifficultyConfig as wamDiffCfg,
+  getComboMultiplier as wamComboMult,
+  calculateAccuracy as wamAccuracy,
+  spawnMole as wamSpawnMole,
+  processHoleClick as wamClickHole,
+  processExpiredMoles as wamExpireMoles,
+  stepGameTimer as wamStepTimer,
+  CLASSIC_DURATION_MS as WAM_CLASSIC_MS,
+  SURVIVAL_INITIAL_LIVES as WAM_LIVES
+} from '../src/games/whack-a-mole/engine';
+import {
+  createInitialBaseballState as bbCreateState,
+  createPitchSpec as bbCreatePitch,
+  computeBallPosition as bbBallPos,
+  evaluateSwingTiming as bbEvalSwing,
+  applySwingResultToState as bbApplyResult,
+  createCalledStrikeResult as bbCalledStrike,
+  CLASSIC_MAX_STRIKES as BB_MAX_STRIKES
+} from '../src/games/baseball-arcade/engine';
+import {
+  createInitialAirHockeyState as ahCreateState,
+  clampPaddleToHalf as ahClampPaddle,
+  stepAirHockeyPhysics as ahStep,
+  resetPositions as ahResetPositions
+} from '../src/games/air-hockey/physics';
+import {
+  AI_CONFIGS as AH_AI_CONFIGS,
+  createAiMemory as ahCreateAiMem,
+  predictPuckXAtY as ahPredictX,
+  updateAiTarget as ahUpdateAi
+} from '../src/games/air-hockey/ai';
+import {
+  RINK_BOTTOM as AH_BOTTOM,
+  RINK_CENTER_X as AH_CX,
+  RINK_CENTER_Y as AH_CY,
+  RINK_LEFT as AH_LEFT,
+  RINK_RIGHT as AH_RIGHT,
+  RINK_TOP as AH_TOP,
+  MAX_PUCK_SPEED as AH_MAX_SPEED
+} from '../src/games/air-hockey/types';
+
 console.log('====================================================');
 console.log('🧪 PLAYBREAK AUTOMATED VERIFICATION & QUALITY AUDIT');
 console.log('====================================================\n');
@@ -187,7 +230,7 @@ function assert(condition: boolean, desc: string) {
 // TEST SUITE 1: GAME REGISTRY & ROUTING INTEGRITY
 // ----------------------------------------------------
 console.log('📦 TEST SUITE 1: Game Registry & Routes Verification');
-assert(GAMES.length === 34, `All 34 games registered (found ${GAMES.length})`);
+assert(GAMES.length === 37, `All 37 games registered (found ${GAMES.length})`);
 assert(GAMES.filter((g) => g.id === 'sudoku').length === 1, 'Exactly ONE unified Sudoku entry exists in registry');
 
 const requiredGames = [
@@ -197,7 +240,8 @@ const requiredGames = [
   'pong', 'breakout', 'reaction-test', 'dots-and-boxes', 'wordle',
   'imposter', 'retro-racing', 'scribble', 'business-tycoon', 'typing-speed-rush',
   'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack', 'word-search',
-  'queens', 'archery-range', 'formula-apex'
+  'queens', 'archery-range', 'formula-apex', 'whack-a-mole', 'baseball-arcade',
+  'air-hockey'
 ];
 
 for (const id of requiredGames) {
@@ -3300,6 +3344,197 @@ for (let step = 0; step < 240; step++) {
 assert(aiGrid.every((a, idx) => a.s !== aiStartS[idx] && a.v > 20), 'All 5 AI racers launch off grid and accelerate along circuit');
 assert(aiGrid.every((a) => Math.abs(a.d) <= 7.8), 'All AI racers remain inside road boundaries');
 assert(faTeams.length === 9 && faTeams.every((t) => Boolean(t.spriteFolder)), 'All 9 teams have assigned sprite folders');
+
+// ----------------------------------------------------
+// TEST SUITE: WHACK-A-MOLE ENGINE, MODES & SCORING
+// ----------------------------------------------------
+console.log('\n🔨 TEST SUITE: Whack-a-Mole Engine, Modes & Scoring Audit');
+const wamClassic = wamCreateState('classic');
+wamClassic.phase = 'playing';
+assert(wamClassic.holes.length === 9, 'Whack-a-Mole initializes 3×3 (9 hole) grid');
+assert(wamClassic.timeRemainingMs === WAM_CLASSIC_MS, 'Classic mode starts with 60s timer');
+
+assert(wamSpawnMole(wamClassic, 0, 'normal', 1000, 1200) === true, 'Spawns normal mole in empty hole');
+assert(wamSpawnMole(wamClassic, 0, 'golden', 1050, 1000) === false, 'Prevents overlapping spawn in occupied hole');
+const wamHit1 = wamClickHole(wamClassic, 0, 1300);
+assert(wamHit1.outcome === 'hit' && wamHit1.pointsDelta === 10 && wamClassic.score === 10, 'Normal mole hit awards +10 points');
+const wamDupHit = wamClickHole(wamClassic, 0, 1320);
+assert(wamDupHit.outcome === 'empty' && wamClassic.score === 10, 'Duplicate click on hit mole cannot award extra points');
+
+wamClassic.combo = 5;
+wamSpawnMole(wamClassic, 2, 'golden', 2000, 1000);
+const wamGold = wamClickHole(wamClassic, 2, 2250);
+assert(wamGold.outcome === 'golden' && wamGold.multiplier === 3 && wamGold.pointsDelta === 150, 'Golden mole awards 50× combo multiplier (+150 at 3×)');
+
+wamSpawnMole(wamClassic, 3, 'fast', 2500, 700);
+const wamFast = wamClickHole(wamClassic, 3, 2700);
+assert(wamFast.outcome === 'fast' && wamFast.pointsDelta === 75, 'Fast mole awards 25× combo multiplier (+75 at 3×)');
+
+wamSpawnMole(wamClassic, 4, 'bomb', 3000, 1200);
+const wamBeforeBomb = wamClassic.score;
+const wamBomb = wamClickHole(wamClassic, 4, 3200);
+assert(wamBomb.outcome === 'bomb' && wamClassic.score === wamBeforeBomb - 30 && wamClassic.combo === 0, 'Bomb mole deducts 30 pts and resets combo in Classic mode');
+
+const wamEmptyScore = wamClassic.score;
+wamClickHole(wamClassic, 8, 3500);
+assert(wamClassic.score === wamEmptyScore && wamClassic.emptyClicks >= 1, 'Empty hole click awards 0 points');
+
+const wamSurv = wamCreateState('survival');
+wamSurv.phase = 'playing';
+assert(wamSurv.lives === WAM_LIVES, 'Survival mode starts with 5 lives');
+wamSpawnMole(wamSurv, 1, 'normal', 1000, 1000);
+const wamEsc = wamExpireMoles(wamSurv, 2100);
+assert(wamEsc.missedCount === 1 && wamSurv.lives === WAM_LIVES - 1, 'Expired friendly mole deducts 1 life in Survival');
+wamClickHole(wamSurv, 7, 2200);
+assert(wamSurv.lives === WAM_LIVES - 2, 'Empty hole tap deducts 1 life in Survival');
+wamSpawnMole(wamSurv, 5, 'bomb', 2300, 1000);
+wamClickHole(wamSurv, 5, 2500);
+assert(wamSurv.lives === WAM_LIVES - 3, 'Bomb mole deducts 1 life in Survival');
+wamSpawnMole(wamSurv, 6, 'bomb', 2600, 800);
+wamExpireMoles(wamSurv, 3500);
+assert(wamSurv.lives === WAM_LIVES - 3, 'Letting a bomb mole expire does NOT cost a life');
+
+const wamPrac = wamCreateState('practice');
+wamPrac.phase = 'playing';
+wamClickHole(wamPrac, 0, 1000);
+assert(wamPrac.score === 0 && wamPrac.emptyClicks === 0, 'Practice mode applies zero score/miss penalty');
+
+const wamTimerEnd = wamCreateState('classic');
+wamTimerEnd.phase = 'playing';
+assert(wamStepTimer(wamTimerEnd, WAM_CLASSIC_MS) === true && wamTimerEnd.phase === 'gameover', 'Classic timer reaching 0 transitions to gameover');
+const wamPostOver = wamClickHole(wamTimerEnd, 0, 99999);
+assert(wamPostOver.outcome === 'ignored', 'Game-over state ignores further clicks and prevents scoring');
+
+assert(wamDiffCfg(0, 'classic').level === 1 && wamDiffCfg(0, 'classic').weights.bomb === 0, 'Early Classic waves introduce no bombs');
+assert(wamDiffCfg(35000, 'classic').level >= 4 && wamDiffCfg(35000, 'classic').weights.bomb > 0, 'Difficulty escalates with bombs and multi-mole spawns');
+assert(wamComboMult(0) === 1 && wamComboMult(3) === 2 && wamComboMult(6) === 3 && wamComboMult(10) === 4 && wamComboMult(15) === 5, 'Combo multiplier tiers scale 1× to 5×');
+assert(wamAccuracy(8, 1, 1) === 80, 'Accuracy percentage computes hits / total attempts');
+
+// ----------------------------------------------------
+// TEST SUITE: BASEBALL ARCADE ENGINE, PITCHING & TIMING AUDIT
+// ----------------------------------------------------
+console.log('\n⚾ TEST SUITE: Baseball Arcade Engine, Pitching & Timing Audit');
+
+const bbFast = bbCreatePitch(1, 'fastball', () => 0.1);
+const bbSlow = bbCreatePitch(1, 'slowball', () => 0.1);
+const bbCurve = bbCreatePitch(3, 'curveball', () => 0.9);
+const bbChange = bbCreatePitch(2, 'changeup', () => 0.5);
+assert(bbFast.durationSec < bbSlow.durationSec, 'Fastball arrives faster than slowball');
+assert(Math.abs(bbCurve.breakX) > Math.abs(bbFast.breakX), 'Curveball has stronger lateral break than fastball');
+assert(bbChange.speedMph > bbSlow.speedMph && bbChange.speedMph < bbFast.speedMph, 'Changeup speed sits between slowball and fastball');
+
+const bbPosStart = bbBallPos(bbCurve, 0);
+const bbPosPlate = bbBallPos(bbCurve, 1);
+assert(bbPosStart.x === 0 && bbPosStart.y === 0, 'Pitch starts centered at pitcher mound');
+assert(Math.abs(bbPosPlate.x) > 0.15 && bbPosPlate.y > 0.05, 'Curveball breaks laterally and drops by plate');
+
+const bbPerfect = bbEvalSwing(1.0, bbFast, 'classic', 0);
+assert(bbPerfect.result.grade === 'perfect' && bbPerfect.result.outcome === 'homerun', 'Timing at plate center (z=1.0) scores Perfect Home Run');
+assert(bbPerfect.flight !== null && bbPerfect.flight.distanceFt >= 400, 'Perfect Home Run generates 400+ ft flight');
+
+const bbEarlyFair = bbEvalSwing(0.87, bbFast, 'classic', 0);
+assert(bbEarlyFair.result.grade === 'early' && bbEarlyFair.flight !== null && bbEarlyFair.flight.sprayRad < 0, 'Early fair swing pulls ball left');
+
+const bbLateFair = bbEvalSwing(1.13, bbFast, 'classic', 0);
+assert(bbLateFair.result.grade === 'late' && bbLateFair.flight !== null && bbLateFair.flight.sprayRad > 0, 'Late fair swing pushes ball right');
+
+const bbEarlyFoul = bbEvalSwing(0.82, bbFast, 'classic', 0);
+assert(bbEarlyFoul.result.outcome === 'foul' && bbEarlyFoul.flight !== null && bbEarlyFoul.flight.sprayRad < -0.8, 'Very early swing hits foul ball left');
+
+const bbLateFoul = bbEvalSwing(1.18, bbFast, 'classic', 0);
+assert(bbLateFoul.result.outcome === 'foul' && bbLateFoul.flight !== null && bbLateFoul.flight.sprayRad > 0.8, 'Very late swing hits foul ball right');
+
+const bbMiss = bbEvalSwing(0.65, bbFast, 'classic', 0);
+assert(bbMiss.result.outcome === 'miss' && bbMiss.flight === null, 'Far-early swing is a Swing & Miss');
+
+const bbClassic = bbCreateState('classic');
+bbApplyResult(bbClassic, bbPerfect.result, bbPerfect.flight);
+assert(bbClassic.hits === 1 && bbClassic.homeRuns === 1 && bbClassic.score === 250, 'Classic HR increments hits, homeRuns, and score');
+for (let i = 0; i < BB_MAX_STRIKES; i++) {
+  bbApplyResult(bbClassic, bbCalledStrike(), null);
+}
+assert(bbClassic.strikes === BB_MAX_STRIKES && bbClassic.phase === 'gameover', 'Three called strikes end Classic game');
+
+const bbPractice = bbCreateState('practice');
+bbApplyResult(bbPractice, bbCalledStrike(), null);
+bbApplyResult(bbPractice, bbMiss.result, null);
+assert(bbPractice.strikes === 0 && bbPractice.phase !== 'gameover', 'Practice mode applies zero strike penalties');
+
+// ----------------------------------------------------
+// TEST SUITE: AIR HOCKEY PHYSICS, AI & SCORING AUDIT
+// ----------------------------------------------------
+console.log('\n🏒 TEST SUITE: Air Hockey Physics, AI & Scoring Audit');
+
+// 1. Paddle boundary clamping (each stays in own half)
+const ahP1Clamped = ahClampPaddle(AH_CX, 10, 'p1');
+assert(ahP1Clamped.y > AH_CY, 'P1 paddle is clamped inside bottom half');
+const ahP2Clamped = ahClampPaddle(AH_CX, AH_BOTTOM - 5, 'p2');
+assert(ahP2Clamped.y < AH_CY, 'P2/AI paddle is clamped inside top half');
+
+// 2. Wall reflection & anti-tunneling at max speed
+const ahWallState = ahCreateState('ai', 'normal', 7);
+ahWallState.phase = 'playing';
+ahWallState.puck.x = AH_RIGHT - 30;
+ahWallState.puck.y = AH_CY;
+ahWallState.puck.vx = AH_MAX_SPEED;
+ahWallState.puck.vy = 0;
+for (let i = 0; i < 6; i++) ahStep(ahWallState, 0.016);
+assert(ahWallState.puck.x <= AH_RIGHT && ahWallState.puck.x >= AH_LEFT, 'High-speed puck does not tunnel through side walls');
+assert(ahWallState.puck.vx < 0, 'Puck reflects cleanly off right rail');
+
+// 3. Paddle-to-puck collision & upward shot momentum
+const ahHitState = ahCreateState('ai', 'normal', 7);
+ahHitState.phase = 'playing';
+ahHitState.puck.x = AH_CX;
+ahHitState.puck.y = AH_CY + 140;
+ahHitState.puck.vx = 0;
+ahHitState.puck.vy = 180;
+ahHitState.p1.x = AH_CX;
+ahHitState.p1.y = AH_CY + 190;
+ahHitState.p1.targetX = AH_CX;
+ahHitState.p1.targetY = AH_CY + 120;
+const ahEvents = ahStep(ahHitState, 0.032);
+assert(ahEvents.some((e) => e.type === 'paddle_hit' && e.side === 'p1'), 'Paddle-puck collision emits paddle_hit event');
+assert(ahHitState.puck.vy < 0, 'Upward paddle strike launches puck toward opponent goal');
+
+// 4. Goal registration & match victory
+const ahGoalState = ahCreateState('ai', 'normal', 2);
+ahGoalState.phase = 'playing';
+ahGoalState.scoreP1 = 1;
+ahGoalState.puck.x = AH_CX;
+ahGoalState.puck.y = AH_TOP + 22;
+ahGoalState.puck.vx = 0;
+ahGoalState.puck.vy = -650;
+const ahGoalEvents = ahStep(ahGoalState, 0.04);
+assert(ahGoalEvents.some((e) => e.type === 'goal' && e.side === 'p1'), 'Top goal awards goal event to Player 1');
+assert(ahGoalState.scoreP1 === 2 && ahGoalState.winner === 'p1' && ahGoalState.phase === 'gameover', 'Reaching target score triggers gameover with P1 winner');
+
+// 5. Practice mode top target rebound (no downtime reset)
+const ahPracState = ahCreateState('practice', 'normal', 7);
+ahPracState.phase = 'playing';
+ahPracState.puck.x = AH_CX;
+ahPracState.puck.y = AH_TOP + 26;
+ahPracState.puck.vx = 0;
+ahPracState.puck.vy = -500;
+const ahPracEvents = ahStep(ahPracState, 0.032);
+assert(ahPracEvents.some((e) => e.type === 'target_hit'), 'Practice mode counts top target zone hit');
+assert(ahPracState.puck.vy > 0 && ahPracState.phase === 'playing', 'Practice mode rebounds puck smoothly to keep rally alive');
+
+// 6. AI difficulty differentiation & bank prediction
+assert(AH_AI_CONFIGS.easy.maxSpeed < AH_AI_CONFIGS.normal.maxSpeed && AH_AI_CONFIGS.normal.maxSpeed < AH_AI_CONFIGS.hard.maxSpeed, 'AI speed scales Easy < Normal < Hard');
+assert(AH_AI_CONFIGS.easy.aimError > AH_AI_CONFIGS.normal.aimError && AH_AI_CONFIGS.normal.aimError > AH_AI_CONFIGS.hard.aimError, 'AI aim error shrinks Easy > Normal > Hard');
+const ahPred = ahPredictX(AH_CX, AH_CY, 400, -400, AH_TOP + 80, 1.5);
+assert(ahPred !== null && ahPred >= AH_LEFT && ahPred <= AH_RIGHT, 'AI bank-shot predictor returns valid in-bounds X');
+const ahAiState = ahCreateState('ai', 'hard', 7);
+ahAiState.phase = 'playing';
+ahAiState.puck.y = AH_TOP + 160;
+ahAiState.puck.vy = -220;
+const ahAiRes = ahUpdateAiTarget(ahAiState, ahCreateAiMem(), 0.016, () => 0.5);
+assert(ahAiRes.maxSpeed === AH_AI_CONFIGS.hard.maxSpeed && ahAiState.p2.targetY < AH_CY, 'AI updates target inside top half with difficulty speed');
+
+// 7. Position reset restores clean state
+ahResetPositions(ahGoalState, 'p2');
+assert(ahGoalState.puck.vx === 0 && ahGoalState.puck.vy === 0 && ahGoalState.stats.currentRally === 0, 'resetPositions zeroes puck velocity and rally');
 
 console.log('\n====================================================');
 console.log(`SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
