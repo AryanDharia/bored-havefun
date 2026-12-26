@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, RotateCcw, HelpCircle, Trophy, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import type { GameInfo } from '../types';
 import { navigate } from '../lib/router';
 import { sounds } from '../lib/audio';
 import { getHighScore } from '../lib/storage';
+import { GAMES } from '../lib/gamesRegistry';
+import { applyGameSeo } from '../lib/seo';
 
 interface GameLayoutProps {
   game: GameInfo;
@@ -29,11 +31,24 @@ export const GameLayout: React.FC<GameLayoutProps> = ({
   const [highScore, setHighScore] = useState<number>(() => getHighScore(game.id));
 
   // Sync high score in state when player beats current record without re-reading localStorage every render
-  React.useEffect(() => {
+  useEffect(() => {
     if (score !== undefined && score > highScore) {
       setHighScore(score);
     }
   }, [score, highScore]);
+
+  // Apply unique per-game SEO metadata and VideoGame structured data
+  useEffect(() => {
+    applyGameSeo(game);
+  }, [game]);
+
+  // Deterministic related games for clean internal linking
+  const relatedGames = useMemo(() => {
+    const others = GAMES.filter((g) => g.id !== game.id && !g.comingSoon);
+    const sameCategory = others.filter((g) => g.category === game.category);
+    const fallback = others.filter((g) => g.category !== game.category);
+    return [...sameCategory, ...fallback].slice(0, 4);
+  }, [game.id, game.category]);
 
   const toggleSound = () => {
     const next = sounds.toggle();
@@ -193,6 +208,95 @@ export const GameLayout: React.FC<GameLayoutProps> = ({
         <div className="w-full flex flex-col items-center justify-center flex-1">
           {children}
         </div>
+
+        {/* Unobtrusive Game Info & Related Games (SEO & Internal Linking) */}
+        <section
+          aria-labelledby={`about-game-${game.id}`}
+          className="w-full max-w-4xl mt-8 pt-6 border-t border-white/10 text-left space-y-5"
+        >
+          <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 sm:p-5">
+            <h2
+              id={`about-game-${game.id}`}
+              className="font-display text-base sm:text-lg font-bold text-white mb-1.5"
+            >
+              About {game.name}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">
+              {game.description}
+            </p>
+            {game.howToPlay.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/5 text-xs">
+                <div>
+                  <h3 className="font-bold text-slate-200 uppercase tracking-wider text-[11px] mb-1.5">
+                    How to Play
+                  </h3>
+                  <ul className="list-disc list-inside space-y-1 text-slate-400">
+                    {game.howToPlay.map((step, i) => (
+                      <li key={i}>{step}</li>
+                    ))}
+                  </ul>
+                </div>
+                {game.controls.length > 0 && (
+                  <div>
+                    <h3 className="font-bold text-slate-200 uppercase tracking-wider text-[11px] mb-1.5">
+                      Controls
+                    </h3>
+                    <div className="space-y-1.5">
+                      {game.controls.map((ctrl, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center justify-between gap-2 bg-black/30 px-2.5 py-1.5 rounded-lg border border-white/5"
+                        >
+                          <code className="text-orange-400 font-bold">{ctrl.key}</code>
+                          <span className="text-slate-400 text-right">{ctrl.action}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <h2 className="font-display text-sm font-bold text-slate-200 uppercase tracking-wider">
+                More Games on Bored Have Fun
+              </h2>
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  sounds.playClick();
+                  navigate('/');
+                }}
+                className="text-xs font-semibold text-orange-400 hover:text-orange-300"
+              >
+                All {GAMES.length} Games →
+              </a>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {relatedGames.map((rel) => (
+                <a
+                  key={rel.id}
+                  href={`/games/${rel.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    sounds.playClick();
+                    navigate(`/games/${rel.id}`);
+                  }}
+                  className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 transition-colors"
+                >
+                  <span className="text-xl shrink-0">{rel.icon}</span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white truncate">{rel.name}</div>
+                    <div className="text-[10px] text-slate-400 truncate">{rel.category}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );

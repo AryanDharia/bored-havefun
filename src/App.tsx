@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { useCurrentRoute } from './lib/router';
+import { applyHomeSeo } from './lib/seo';
 import { Navbar } from './components/Navbar';
 import { Home } from './pages/Home';
 import { Footer } from './components/Footer';
@@ -61,6 +62,12 @@ export function App() {
   // Route parser: match /games/:id or #/games/:id
   const matchGame = currentRoute.match(/^\/games\/([a-z0-9-]+)/i);
   const gameId = matchGame ? matchGame[1] : null;
+
+  useEffect(() => {
+    if (!gameId) {
+      applyHomeSeo();
+    }
+  }, [gameId]);
 
   const renderGame = (id: string) => {
     switch (id) {

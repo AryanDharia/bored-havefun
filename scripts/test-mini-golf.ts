@@ -112,11 +112,13 @@ const initAngle = sWm.windmills[0].angle;
 stepMiniGolfPhysics(sWm, h6, 0.25);
 assert(sWm.windmills[0].angle !== initAngle, 'Windmill rotates continuously over time');
 
-// 8. Moving obstacle updates on Hole 7
+// 8. Moving obstacle updates on Hole 7 (step 8 frames of 0.05s = 0.4s; engine caps single-frame dt to 0.05s)
 const h7 = COURSES[6];
 const sMv = createMiniGolfState(h7, 'classic', 6);
 const initObsX = sMv.movingObstacles[0].curX ?? 0;
-stepMiniGolfPhysics(sMv, h7, 0.4);
+for (let i = 0; i < 8; i++) {
+  stepMiniGolfPhysics(sMv, h7, 0.05);
+}
 const nextObsX = sMv.movingObstacles[0].curX ?? 0;
 assert(Math.abs(nextObsX - initObsX) > 10, 'Moving obstacle oscillates smoothly along track');
 

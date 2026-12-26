@@ -49,8 +49,16 @@ export function navigate(path: string): void {
     return;
   }
 
-  // Use hash routing for static hosting safety while keeping clean URLs
-  window.location.hash = path;
+  // Prefer clean path URLs for SEO & shareability; keep hash fallback for legacy/non-HTTP contexts
+  try {
+    if (window.location.protocol.startsWith('http')) {
+      window.history.pushState(null, '', path);
+    } else {
+      window.location.hash = path;
+    }
+  } catch {
+    window.location.hash = path;
+  }
   window.dispatchEvent(new Event('routechange'));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

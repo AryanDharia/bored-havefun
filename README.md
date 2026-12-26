@@ -1,62 +1,124 @@
-# Bored Have Fun — Casual Browser Games Platform
+# Bored Have Fun
 
-Bored Have Fun is a modern, dark-first casual arcade gaming platform built with React, TypeScript, Tailwind CSS, and Vite.
+**Bored? Let's Have Fun.**  
+Your next favourite game is just a click away.
 
-## Tech Stack & Setup
-- **Framework:** React 19 + TypeScript
-- **Bundler:** Vite
+**Live Website:** [https://bored-havefun.vercel.app/](https://bored-havefun.vercel.app/)  
+**Repository:** [https://github.com/AryanDharia/bored-havefun](https://github.com/AryanDharia/bored-havefun)
+
+---
+
+## Overview
+
+**Bored Have Fun** is a free online browser gaming platform featuring **38 instant-play games** across arcade, racing, puzzle, board, brain, quick games, multiplayer, and party categories. Every game runs directly in your browser on desktop or mobile—no downloads, no sign-ups, and local high-score saving built in.
+
+## Game Categories
+
+- **Arcade & Sports:** Air Hockey, Baseball Arcade, Mini Golf Arcade, Whack-a-Mole, Archers Combat, Moonshot: Rocket Rescue, Cake Stack, Flappy Rush, Typing Speed Rush, Tank Trouble, Snake, Pong Retro, Breakout
+- **Racing:** Formula Apex (pseudo-3D circuit time trial & quick race), Highway Rush
+- **Puzzle & Brain:** Sudoku (Classic 9×9 & Mini 6×6), Queens, Word Search, Word Quest, 2048, Block Stack, Minesweeper, Memory Match, Math Rush
+- **Board & Strategy:** Business Tycoon, Chess, Checkers, Ludo, Snakes & Ladders, Wallz: Strategy Arena, Connect 4, Dots & Boxes, Tic-Tac-Toe
+- **Quick Games & Party:** Scribble, Imposter, Psych! Party, Rock Paper Scissors, Reaction Test
+
+## Key Features
+
+- **Instant Browser Play:** Lazy-loaded game modules keep initial load fast and responsive.
+- **Desktop & Mobile Friendly:** Responsive layouts with keyboard, mouse, and touch controls.
+- **Local Progress & Records:** High scores and personal bests saved locally in the browser (`src/lib/storage.ts`).
+- **Shareable Puzzle Challenges:** Create and share custom puzzles in Sudoku, Queens, and Word Search.
+- **Audio & Feedback:** Procedural Web Audio API sound effects with mute toggles.
+- **Daily Highlights:** Deterministic Game of the Day spotlight and daily rotating featured games.
+- **Optional Multiplayer Server:** Includes a Node.js + Express + Socket.IO room lifecycle server (`server/server.ts`) for online room-based games.
+
+## Tech Stack
+
+- **Frontend:** React 19, TypeScript, Vite 8
 - **Styling:** Tailwind CSS v4
-- **Audio:** Web Audio API synth effects
-- **Routing:** Client-side hash router with full direct-link support
+- **Icons:** Lucide React
+- **Game Logic & Rendering:** HTML5 Canvas, Web Audio API, `chess.js`, `canvas-confetti`
+- **Multiplayer (Optional Backend):** Node.js, Express, Socket.IO, PeerJS
+- **Hosting:** Vercel (frontend static deployment with SPA rewrites in `vercel.json`)
 
-## Multiplayer Architecture & Room Lifecycle
+## Getting Started Locally
 
-Bored Have Fun features a real-time authoritative multiplayer room system powered by **Node.js, Express, and Socket.IO**:
-- **Room Code Generation:** 6-character cryptographically secure uppercase alphanumeric codes (`crypto.randomBytes`) with zero collisions and retry limits.
-- **Room Tracking:** In-memory central `Map` tracking `roomId`, `hostSocketId`, `hostId`, `players` (max 4 players), `gameStarted`, and lifecycle events.
-- **Authoritative Validation:**
-  - `create-room`: Sanitizes player display names, creates authoritative room, and returns structured response `{ ok, data }`.
-  - `join-room`: Validates 6-character room codes; rejects nonexistent rooms (`invalid_code`), full rooms (`room_full`), and in-progress games (`game_started`).
-  - `leave-room` & `disconnect`: Idempotent cleanup. Automatically transfers host ownership to the next connected player or destroys the room if empty.
-  - `start-game`: Host-only execution with minimum player count enforcement (at least 2 players).
-- **Transport:** Socket.IO WebSocket with automatic HTTP long-polling fallback.
-- **Rate Limiting:** Sliding-window rate limit (60 events/sec per socket) protecting the server from denial-of-service attempts.
+### Prerequisites
 
-## Running the Backend Locally
+- Node.js 20+
+- npm
+
+### Installation & Development
 
 ```bash
-# 1. Start the multiplayer backend (runs on port 3001 or process.env.PORT)
-npm run start:server
-
-# 2. In a separate terminal, start the frontend
+git clone https://github.com/AryanDharia/bored-havefun.git
+cd bored-havefun
+npm install
 npm run dev
 ```
 
-During local development (`localhost`), the frontend automatically connects to `http://localhost:3001`.
+### Build & Type Checks
 
-## Deploying to Render
+```bash
+# Type-check without emitting files
+npm run lint
 
-The repository includes a ready-to-deploy [`render.yaml`](file:///c:/Users/DELL/Downloads/Bored_havefun/render.yaml) Blueprint that sets up both services:
+# Run TypeScript project build and Vite production bundle
+npm run build
 
-1. **Backend Web Service (`playbreak-server`):**
-   - **Environment:** Node.js
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm run start:server`
-   - **Health Check Path:** `/health`
-   - **Environment Variables:**
-     - `PORT`: `10000` (assigned by Render)
-     - `CORS_ORIGIN`: Your frontend URL, e.g. `https://playbreak-web.onrender.com` (or comma-separated list of allowed origins)
+# Preview production build locally
+npm run preview
+```
 
-2. **Frontend Static Site (`playbreak-web`):**
-   - **Build Command:** `npm install && npm run build`
-   - **Publish Directory:** `./dist`
-   - **Environment Variables:**
-     - `VITE_BACKEND_URL`: URL of the deployed backend Web Service (e.g., `https://playbreak-server.onrender.com`).
-     > [!IMPORTANT]
-     > Vite bakes `VITE_BACKEND_URL` into static bundles at build time. Whenever you update `VITE_BACKEND_URL` on Render, you **must trigger a manual deploy / rebuild** of the Static Site for the change to take effect.
-     >
-     > If not configured in environment variables, users can also configure or test their custom server URL directly in the UI modal via **Configure Server**.
+### Automated Tests
 
-3. **Multi-Device Testing Note:**
-   - Real cross-device multiplayer across phones, laptops, and tablets requires that both clients connect to the deployed Render backend URL (or shared LAN IP for local network testing), not `localhost`.
+```bash
+npm run test:games        # Core registry, game engines, physics & rules checks
+npm run test:rooms        # Multiplayer room lifecycle tests
+npm run test:auction      # Business Tycoon auction tests
+npm run test:word-search  # Word Search generator & challenge tests
+npm run test:mini-sudoku  # Mini Sudoku 6x6 orientation & solver tests
+npm run test:mini-golf    # Mini Golf physics & course tests
+npm test                  # Run the main automated suite
+```
 
+### Optional Multiplayer Backend
+
+```bash
+npm run start:server
+```
+
+During local development, the backend defaults to port `3001` (or `process.env.PORT`) and exposes `/health` for health checks.
+
+## Project Structure
+
+```text
+bored-havefun/
+├── public/
+│   ├── favicon.svg        # Site favicon
+│   ├── robots.txt         # Crawler directives & sitemap reference
+│   └── sitemap.xml        # Homepage + all 38 game URLs
+├── scripts/               # Automated verification & test scripts
+├── server/                # Optional Socket.IO multiplayer room server
+├── src/
+│   ├── components/        # Navbar, Hero, GameCard, FeaturedCarousel, GameLayout, Footer
+│   ├── games/             # 38 isolated, lazy-loaded game modules
+│   ├── lib/               # gamesRegistry, router, seo, storage, audio, dailyGame
+│   ├── pages/             # Home page
+│   ├── App.tsx            # Route switcher & lazy loading
+│   └── main.tsx           # Application entry point
+├── index.html             # Base HTML, metadata, Open Graph, JSON-LD, noscript fallback
+├── vercel.json            # SPA route rewrites & cache/security headers
+└── vite.config.ts         # Vite configuration
+```
+
+## Contributing
+
+Contributions, bug reports, and new game ideas are welcome:
+
+1. Fork the repository and create a feature branch.
+2. Keep each game isolated inside `src/games/<game-id>/` and register it in `src/lib/gamesRegistry.ts` and `src/App.tsx`.
+3. Add new public game routes to `public/sitemap.xml`.
+4. Run `npm run lint`, `npm run build`, and relevant test scripts before opening a pull request.
+
+## License
+
+Please check repository permissions before redistributing third-party or supplied game assets. Developed by CodeCanvas.

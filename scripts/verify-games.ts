@@ -230,7 +230,7 @@ function assert(condition: boolean, desc: string) {
 // TEST SUITE 1: GAME REGISTRY & ROUTING INTEGRITY
 // ----------------------------------------------------
 console.log('📦 TEST SUITE 1: Game Registry & Routes Verification');
-assert(GAMES.length === 37, `All 37 games registered (found ${GAMES.length})`);
+assert(GAMES.length === 38, `All 38 games registered (found ${GAMES.length})`);
 assert(GAMES.filter((g) => g.id === 'sudoku').length === 1, 'Exactly ONE unified Sudoku entry exists in registry');
 
 const requiredGames = [
@@ -241,7 +241,7 @@ const requiredGames = [
   'imposter', 'retro-racing', 'scribble', 'business-tycoon', 'typing-speed-rush',
   'flappy-rush', 'block-stack', 'wallz', 'moonshot', 'cake-stack', 'word-search',
   'queens', 'archery-range', 'formula-apex', 'whack-a-mole', 'baseball-arcade',
-  'air-hockey'
+  'air-hockey', 'mini-golf'
 ];
 
 for (const id of requiredGames) {
@@ -3538,85 +3538,6 @@ assert(ahGoalState.puck.vx === 0 && ahGoalState.puck.vy === 0 && ahGoalState.sta
 
 console.log('\n====================================================');
 console.log(`SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED`);
-import {
-  createEmptyMarks as qnCreateEmptyMarks,
-  nextCellMark as qnNextCellMark,
-  validateBoardState as qnValidateBoard,
-  applyAutoXMarks as qnApplyAutoX,
-  areQueensAdjacent as qnAreAdjacent
-} from '../src/games/queens/engine';
-import {
-  solveQueens as qnSolveQueens,
-  validateCustomRegions as qnValidateCustomRegions
-} from '../src/games/queens/solver';
-import {
-  generateQueensPuzzle as qnGeneratePuzzle,
-  generateDailyQueensPuzzle as qnGenerateDaily
-} from '../src/games/queens/generator';
-import {
-  encodeChallengeCode as qnEncodeChallenge,
-  decodeChallengeCode as qnDecodeChallenge,
-  buildChallengeUrl as qnBuildChallengeUrl
-} from '../src/games/queens/challengeCodec';
-import {
-  createPlayerArcher as acCreatePlayer,
-  spawnWaveEnemies as acSpawnWave,
-  solveBallisticShot as acSolveBallistic,
-  createCombatArrow as acCreateArrow,
-  stepCombatArrow as acStepArrow,
-  checkArrowHitArcher as acCheckHit,
-  stepEnemyAi as acStepAi,
-  saveCombatStats as acSaveStats
-} from '../src/games/archery-range/combatEngine';
-import {
-  generateClassicSudokuPuzzle as suGenClassic,
-  isValidClassicPlacement as suValidClassic,
-  findClassicConflicts as suFindClassicConflicts,
-  isClassicBoardSolvedValid as suIsClassicSolved,
-  validateCustomClassicSudoku as suValidateCustomClassic
-} from '../src/games/sudoku/classicSudokuEngine';
-import {
-  BOX_ROWS as MINI_BOX_ROWS,
-  BOX_COLS as MINI_BOX_COLS,
-  generateMiniSudokuPuzzle as suGenMini,
-  isValidPlacement as suValidMini,
-  findBoardConflicts as suFindMiniConflicts,
-  isSolvedBoardValid as suIsMiniSolved,
-  validateCustomMiniSudoku as suValidateCustomMini,
-  getBoxIndex as suMiniBoxIdx
-} from '../src/games/mini-sudoku/miniSudokuEngine';
-import {
-  generateMaze as ttGenMaze,
-  findMazePath as ttFindPath,
-  cellCenter as ttCellCenter
-} from '../src/games/tank-trouble/maze';
-import {
-  stepTank as ttStepTank,
-  stepBullet as ttStepBullet,
-  createBulletFromTank as ttCreateBullet,
-  checkBulletTankHit as ttCheckHit,
-  TANK_RADIUS as TT_RADIUS
-} from '../src/games/tank-trouble/engine';
-import { computeTankAiInput as ttAiInput } from '../src/games/tank-trouble/ai';
-import {
-  TRACK as faTrack,
-  TEAMS as faTeams,
-  buildMinimapData as faBuildMinimap
-} from '../src/games/formula-apex/trackData';
-import {
-  createAiGrid as faCreateAiGrid,
-  stepAiRacers as faStepAiRacers
-} from '../src/games/formula-apex/aiRacers';
-import {
-  createInitialCarState as faInitCar,
-  createInitialTimer as faInitTimer,
-  GhostRecorder as faGhostRec,
-  stepPhysics as faStepPhysics,
-  computeGear as faComputeGear,
-  getThermalLevel as faThermalLevel,
-  formatLapTime as faFormatTime
-} from '../src/games/formula-apex/physics';
-
 console.log('====================================================');
 
 if (failedTests > 0) {

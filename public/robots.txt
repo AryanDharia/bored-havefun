@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bored-havefun.vercel.app/sitemap.xml

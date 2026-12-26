@@ -28,25 +28,30 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick }) => {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Monospace Architectural Eyebrow (Nothing OS style) */}
+        {/* Friendly Brand Eyebrow */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/10 text-slate-300 font-mono text-[11px] mb-5 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping" />
-          <span className="text-orange-400 font-bold uppercase tracking-widest">ARCADE OS // V2.4</span>
+          <span className="text-orange-400 font-bold uppercase tracking-widest">BORED HAVE FUN</span>
           <span className="text-slate-600">|</span>
-          <span className="text-slate-400 tracking-wider">ZERO LATENCY • NO LOGIN REQUIRED</span>
+          <span className="text-slate-400 tracking-wider">FREE BROWSER GAMES • NO DOWNLOADS</span>
         </div>
 
         {/* Hero Headline */}
         <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white mb-3 leading-[1.06]">
           Bored?{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-amber-500">
-            Play something.
+            Let&apos;s Have Fun.
           </span>
         </h1>
 
-        {/* First 5-Second Explanation */}
+        {/* Supporting Headline */}
+        <p className="font-display text-lg sm:text-xl md:text-2xl font-bold text-slate-200 max-w-2xl mx-auto mb-3 tracking-tight">
+          Your next favourite game is just a click away.
+        </p>
+
+        {/* Supporting Description */}
         <p className="font-body text-sm sm:text-base md:text-lg text-slate-400 max-w-xl mx-auto mb-6 leading-relaxed">
-          Frictionless, pure client-side arcade games engineered for quick 2-to-5 minute mental resets. No downloads, no paywalls.
+          Discover fun browser games, challenge yourself, beat your high scores and take a break whenever you need one. No downloads. Just play!
         </p>
 
         {/* Value Proposition Bar */}

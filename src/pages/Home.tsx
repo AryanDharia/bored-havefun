@@ -172,9 +172,9 @@ export const Home: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-1.5">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-1.5">
                 {dailyGame.name}
-              </h3>
+              </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
                 {dailyGame.description}
               </p>
@@ -339,6 +339,95 @@ export const Home: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* SECTION 6: CONCISE ABOUT / DISCOVERABILITY OVERVIEW */}
+        <section
+          aria-labelledby="about-bhf-heading"
+          className="w-full rounded-2xl bg-white/[0.02] border border-white/10 p-6 sm:p-8 flex flex-col gap-5"
+        >
+          <div>
+            <h2
+              id="about-bhf-heading"
+              className="font-display text-lg sm:text-xl font-bold text-white tracking-tight mb-2"
+            >
+              Play Free Online Games Anytime on Bored Have Fun
+            </h2>
+            <p className="font-body text-xs sm:text-sm text-slate-400 leading-relaxed max-w-3xl">
+              Bored Have Fun brings together {GAMES.length} instant-play browser games designed for desktop and mobile. Jump straight into fast arcade action, relaxing logic puzzles, classic board games, or local multiplayer matches with zero downloads, no sign-ups, and saved local high scores.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {[
+              {
+                title: 'Arcade & Sports',
+                desc: 'Fast reflex games and physics challenges.',
+                links: [
+                  { id: 'air-hockey', label: 'Air Hockey' },
+                  { id: 'baseball-arcade', label: 'Baseball Arcade' },
+                  { id: 'mini-golf', label: 'Mini Golf' },
+                  { id: 'whack-a-mole', label: 'Whack-a-Mole' },
+                ],
+              },
+              {
+                title: 'Racing & Action',
+                desc: 'Track circuits, highway weaving, and space flight.',
+                links: [
+                  { id: 'formula-apex', label: 'Formula Apex' },
+                  { id: 'retro-racing', label: 'Highway Rush' },
+                  { id: 'moonshot', label: 'Moonshot' },
+                  { id: 'archery-range', label: 'Archers Combat' },
+                ],
+              },
+              {
+                title: 'Puzzles & Brain',
+                desc: 'Daily logic grids, word hunts, and number games.',
+                links: [
+                  { id: 'sudoku', label: 'Sudoku' },
+                  { id: 'queens', label: 'Queens' },
+                  { id: 'word-search', label: 'Word Search' },
+                  { id: '2048', label: '2048' },
+                ],
+              },
+              {
+                title: 'Board & Multiplayer',
+                desc: 'Classic tabletop favourites and party games.',
+                links: [
+                  { id: 'business-tycoon', label: 'Business Tycoon' },
+                  { id: 'chess', label: 'Chess' },
+                  { id: 'ludo', label: 'Ludo' },
+                  { id: 'scribble', label: 'Scribble' },
+                ],
+              },
+            ].map((group) => (
+              <div
+                key={group.title}
+                className="rounded-xl bg-black/25 border border-white/5 p-3.5 flex flex-col gap-2"
+              >
+                <div>
+                  <h3 className="font-display font-bold text-slate-200 text-sm">{group.title}</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{group.desc}</p>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
+                  {group.links.map((item) => (
+                    <a
+                      key={item.id}
+                      href={`/games/${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        sounds.playClick();
+                        navigate(`/games/${item.id}`);
+                      }}
+                      className="text-[11px] font-medium text-orange-300 hover:text-orange-200 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 rounded-md px-2 py-0.5 transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -68,7 +68,16 @@ export const GameCard: React.FC<GameCardProps> = React.memo(({ game }) => {
         <div className="mb-3">
           <div className="flex items-baseline justify-between gap-2 mb-1">
             <h3 className="font-display text-base sm:text-lg font-bold text-white group-hover:text-orange-400 transition-colors">
-              {game.name}
+              <a
+                href={`/games/${game.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePlay(e);
+                }}
+                className="focus:outline-none"
+              >
+                {game.name}
+              </a>
             </h3>
             {game.subtitle && (
               <span className="text-[11px] font-mono-telemetry text-amber-400 font-medium">
