@@ -182,7 +182,15 @@ export function App() {
       case 'hockey':
         return <AirHockey />;
       default:
-        return <Home />;
+        return (
+          <div className="min-h-screen flex flex-col bg-[#090a0f] text-slate-100">
+            <Navbar />
+            <main className="flex-1">
+              <Home />
+            </main>
+            <Footer />
+          </div>
+        );
     }
   };
 

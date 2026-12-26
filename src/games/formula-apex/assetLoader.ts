@@ -19,19 +19,19 @@ export const AUTHORIZED_ASSETS = {
 } as const;
 
 export const TEAM_SPRITE_FOLDERS: Record<string, string> = {
-  'red-bull-racing': 'Navy_blue',
-  'apex-scuderia': 'Red',
-  'silver-arrow-pb': 'Silver_black',
-  'velocity-bull': 'White n Blue',
-  'papaya-gt': 'Orange',
-  'emerald-gp': 'Peacock_Green',
-  'cobalt-williams': 'Blue',
-  'alpine-azure': 'Pink_blue',
-  'nova-american': 'Black n white',
+  'red-bull-racing': 'navy-blue',
+  'apex-scuderia': 'red',
+  'silver-arrow-pb': 'silver-black',
+  'velocity-bull': 'white-blue',
+  'papaya-gt': 'orange',
+  'emerald-gp': 'peacock-green',
+  'cobalt-williams': 'blue',
+  'alpine-azure': 'pink-blue',
+  'nova-american': 'black-white',
 };
 
 export const teamSpriteUrl = (folder: string, file: string): string =>
-  `${basePrefix}games/formula-apex/cars/Pictures/${encodeURIComponent(folder)}/${file}`;
+  `${basePrefix}games/formula-apex/cars/${folder}/${file}`;
 
 export interface NormalizedSprite {
   img: HTMLImageElement;

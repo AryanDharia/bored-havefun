@@ -21,10 +21,10 @@ export const GameMarquee: React.FC<GameMarqueeProps> = ({ dailyGame, dateStr }) 
 
   const tickerItems: TickerItem[] = [
     { type: 'daily', title: `GAME OF THE DAY: ${dailyGame.name}`, subtitle: dateStr, id: dailyGame.id },
-    { type: 'stat', label: 'ZERO INSTALLS', desc: 'INSTANT BROWSER PLAY', icon: Zap },
-    { type: 'stat', label: 'ZERO ADS', desc: 'NO INTERSTITIALS', icon: Flame },
-    { type: 'stat', label: 'MULTIPLAYER', desc: 'WEBRTC CLOUD ROOMS', icon: Users },
-    { type: 'stat', label: 'CLIENT-SIDE', desc: 'PRIVACY FIRST', icon: ShieldCheck },
+    { type: 'stat', label: 'NO DOWNLOADS', desc: 'INSTANT BROWSER PLAY', icon: Zap },
+    { type: 'stat', label: 'NO VIDEO ADS', desc: 'UNINTERRUPTED PLAY', icon: Flame },
+    { type: 'stat', label: 'MULTIPLAYER', desc: 'ONLINE & PASS-AND-PLAY', icon: Users },
+    { type: 'stat', label: 'NO SIGN-UPS', desc: 'JUST OPEN & PLAY', icon: ShieldCheck },
   ];
 
   return (

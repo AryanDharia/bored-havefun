@@ -58,7 +58,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick }) => {
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 text-xs font-mono">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
             <Zap className="w-3.5 h-3.5 text-orange-400" />
-            0.0s Launch
+            Instant Play
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -70,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick }) => {
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
             <Users className="w-3.5 h-3.5 text-blue-400" />
-            Cross-Device Rooms
+            Solo &amp; Multiplayer
           </span>
         </div>
 

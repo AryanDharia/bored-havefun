@@ -56,7 +56,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#1e41ff',
     secondary: '#ffd200',
     accent: '#e10600',
-    spriteFolder: 'Navy_blue',
+    spriteFolder: 'navy-blue',
     emblemUrl: AUTHORIZED_ASSETS.emblemRedBullUrl,
     sideCarUrl: AUTHORIZED_ASSETS.redBullSideCarUrl,
     drivers: [
@@ -90,7 +90,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#e10600',
     secondary: '#ffd200',
     accent: '#ffffff',
-    spriteFolder: 'Red',
+    spriteFolder: 'red',
     drivers: [
       {
         id: 'lucas-verne',
@@ -121,7 +121,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#00d2be',
     secondary: '#94a3b8',
     accent: '#0f172a',
-    spriteFolder: 'Silver_black',
+    spriteFolder: 'silver-black',
     drivers: [
       {
         id: 'oliver-grant',
@@ -152,7 +152,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#1e3a8a',
     secondary: '#ef4444',
     accent: '#facc15',
-    spriteFolder: 'White n Blue',
+    spriteFolder: 'white-blue',
     drivers: [
       {
         id: 'max-keller',
@@ -183,7 +183,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#ff8000',
     secondary: '#1e293b',
     accent: '#38bdf8',
-    spriteFolder: 'Orange',
+    spriteFolder: 'orange',
     drivers: [
       {
         id: 'ethan-brooks',
@@ -214,7 +214,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#006f62',
     secondary: '#bef264',
     accent: '#ffffff',
-    spriteFolder: 'Peacock_Green',
+    spriteFolder: 'peacock-green',
     drivers: [
       {
         id: 'mateo-silva',
@@ -245,7 +245,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#005aff',
     secondary: '#f97316',
     accent: '#ffffff',
-    spriteFolder: 'Blue',
+    spriteFolder: 'blue',
     drivers: [
       {
         id: 'alex-mercer',
@@ -276,7 +276,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#0090ff',
     secondary: '#ec4899',
     accent: '#ffffff',
-    spriteFolder: 'Pink_blue',
+    spriteFolder: 'pink-blue',
     drivers: [
       {
         id: 'julien-morel',
@@ -307,7 +307,7 @@ export const TEAMS: TeamProfile[] = [
     primary: '#b91c1c',
     secondary: '#f8fafc',
     accent: '#1f2937',
-    spriteFolder: 'Black n white',
+    spriteFolder: 'black-white',
     drivers: [
       {
         id: 'rafael-costa',
