@@ -1333,7 +1333,7 @@ export function FormulaApex() {
                 <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-2">
                   <div>
                     <h2 className="text-lg font-extrabold text-white">Select Team & Driver</h2>
-                    <p className="text-xs text-slate-400">Original PlayBreak Formula Apex Grid</p>
+                    <p className="text-xs text-slate-400">Original Bored Have Fun Formula Apex Grid</p>
                   </div>
                   <button
                     type="button"

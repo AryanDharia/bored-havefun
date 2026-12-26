@@ -655,7 +655,7 @@ export function MiniGolfArcade() {
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-widest text-orange-400">
-                      PlayBreak Arcade
+                      Bored Have Fun Arcade
                     </div>
                     <h2 className="text-2xl font-black tracking-tight text-white">
                       Mini Golf Arcade

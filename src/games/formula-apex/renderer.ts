@@ -115,8 +115,8 @@ const PROPS_BY_SEG: TrackProp[][] = Array.from({ length: N }, () => []);
     }
   }
 
-  // Original PlayBreak trackside billboards outside barriers
-  const labels = ['PLAYBREAK', 'APEX GP', 'INTERLAGOS', 'TIME TRIAL', 'CLEAN LAP', 'SECTOR BEST'];
+  // Original Bored Have Fun trackside billboards outside barriers
+  const labels = ['BORED HAVE FUN', 'APEX GP', 'INTERLAGOS', 'TIME TRIAL', 'CLEAN LAP', 'SECTOR BEST'];
   let bIdx = 0;
   for (let s = 480; s < 3900; s += 110) {
     if (s >= 1330 && s <= 1980) continue;
@@ -871,7 +871,7 @@ function drawProp(
         ctx.fillStyle = '#ffffff';
         ctx.font = `bold ${Math.max(6, Math.round(bh * 0.48))}px monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText(prop.label, x, y - leg - Math.round(bh * 0.32));
+        ctx.fillText(prop.label, x, y - leg - Math.round(bh * 0.32), bw - 4);
       }
       break;
     }

@@ -1,6 +1,6 @@
-# PlayBreak — Casual Browser Games Platform
+# Bored Have Fun — Casual Browser Games Platform
 
-PlayBreak is a modern, dark-first casual arcade gaming platform built with React, TypeScript, Tailwind CSS, and Vite.
+Bored Have Fun is a modern, dark-first casual arcade gaming platform built with React, TypeScript, Tailwind CSS, and Vite.
 
 ## Tech Stack & Setup
 - **Framework:** React 19 + TypeScript
@@ -11,7 +11,7 @@ PlayBreak is a modern, dark-first casual arcade gaming platform built with React
 
 ## Multiplayer Architecture & Room Lifecycle
 
-PlayBreak features a real-time authoritative multiplayer room system powered by **Node.js, Express, and Socket.IO**:
+Bored Have Fun features a real-time authoritative multiplayer room system powered by **Node.js, Express, and Socket.IO**:
 - **Room Code Generation:** 6-character cryptographically secure uppercase alphanumeric codes (`crypto.randomBytes`) with zero collisions and retry limits.
 - **Room Tracking:** In-memory central `Map` tracking `roomId`, `hostSocketId`, `hostId`, `players` (max 4 players), `gameStarted`, and lifecycle events.
 - **Authoritative Validation:**

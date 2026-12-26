@@ -88,11 +88,11 @@ export const Navbar: React.FC = () => {
           }}
         >
           <div className="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center text-slate-950 shadow-md shadow-orange-500/25 group-hover:scale-105 transition-transform duration-150 font-black">
-            <span className="font-mono text-base font-black tracking-tighter">PB</span>
+            <span className="font-mono text-xs font-black tracking-tighter">BHF</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-display font-black text-xl tracking-tight text-white">
-              PLAYBREAK
+            <span className="font-display font-black text-lg sm:text-xl tracking-tight text-white">
+              BORED HAVE FUN
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
               <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />

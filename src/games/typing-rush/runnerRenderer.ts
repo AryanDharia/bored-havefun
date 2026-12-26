@@ -392,8 +392,8 @@ export class RunnerRenderer {
         ctx.font = 'bold 9px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const slogan = Math.sin(x) > 0 ? 'TURBO TYPING' : 'PLAYBREAK';
-        ctx.fillText(slogan, x, ROAD_Y - 117);
+        const slogan = Math.sin(x) > 0 ? 'TURBO TYPING' : 'BORED HAVE FUN';
+        ctx.fillText(slogan, x, ROAD_Y - 117, signW - 8);
       }
     }
     ctx.restore();

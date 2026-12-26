@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display font-black text-lg text-white">PLAYBREAK</span>
+              <span className="font-display font-black text-lg text-white">BORED HAVE FUN</span>
               <span className="text-xs font-mono-telemetry text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-bold">
                 0.0S LATENCY
               </span>
@@ -72,7 +72,7 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono-telemetry text-slate-500">
-        <span>© 2026 PlayBreak Arcade • Pure Client-Side HTML5 / React logic</span>
+        <span>© 2026 Bored Have Fun Arcade • Pure Client-Side HTML5 / React logic</span>
         
         {/* Subtle Developer Branding */}
         <div className="flex items-center gap-2 text-slate-400 font-medium">

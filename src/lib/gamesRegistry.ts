@@ -831,7 +831,7 @@ export const GAMES: GameInfo[] = [
     featured: true,
     tier: 1,
     howToPlay: [
-      'Choose your PlayBreak Formula team and driver, then cross the Start/Finish line to begin timed laps.',
+      'Choose your Bored Have Fun Formula team and driver, then cross the Start/Finish line to begin timed laps.',
       'Follow the dynamic racing line: Green = full throttle, Yellow = lift, Red = brake zone.',
       'Watch the 150m, 100m, and 50m braking boards; carrying too much speed causes understeer.',
       'Set a personal best lap to race against your translucent Ghost Car and save your time to the local leaderboard.'

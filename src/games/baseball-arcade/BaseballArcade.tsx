@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Flame, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { GameLayout } from '../../components/GameLayout';
 import { GAMES } from '../../lib/gamesRegistry';
@@ -18,6 +18,10 @@ import { renderBaseballFrame, spawnHomeRunBurst } from './renderer';
 import type { BaseballBestRecords, BaseballGameState, BaseballMode } from './types';
 
 const RECORDS_KEY = 'baseball_arcade_records_v1';
+
+function getPhase(state: BaseballGameState): BaseballGameState['phase'] {
+  return state.phase;
+}
 
 const MODE_OPTIONS: {
   id: BaseballMode;
@@ -179,7 +183,7 @@ export function BaseballArcade() {
       const { result, flight } = evaluateSwingTiming(0, s.currentPitch, s.mode, s.streak);
       audioRef.current?.playStrike();
       applySwingResultToState(s, result, flight);
-      if (s.phase === 'gameover') finishGame();
+      if (getPhase(s) === 'gameover') finishGame();
       else syncHud();
       return;
     }
@@ -198,7 +202,7 @@ export function BaseballArcade() {
     }
 
     applySwingResultToState(s, result, flight);
-    if (s.phase === 'gameover') {
+    if (getPhase(s) === 'gameover') {
       finishGame();
     } else {
       syncHud();
@@ -302,7 +306,7 @@ export function BaseballArcade() {
             const strikeRes = createCalledStrikeResult();
             audio.playStrike();
             applySwingResultToState(s, strikeRes, null);
-            if (s.phase === 'gameover') {
+            if (getPhase(s) === 'gameover') {
               finishGame();
             } else {
               syncHud();
@@ -514,7 +518,7 @@ export function BaseballArcade() {
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <h2 className="text-2xl font-black tracking-tight text-white">Baseball Arcade</h2>
-                    <p className="text-xs text-slate-400">Step up to the plate at PlayBreak Field</p>
+                    <p className="text-xs text-slate-400">Step up to the plate at Bored Have Fun Field</p>
                   </div>
                   <div className="flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-300">
                     <Trophy className="w-3.5 h-3.5" />

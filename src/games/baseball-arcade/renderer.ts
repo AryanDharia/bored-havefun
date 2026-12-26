@@ -350,7 +350,7 @@ function drawScoreboard(
   ctx.fillStyle = '#facc15';
   ctx.font = `bold ${Math.max(10, Math.round(h * 0.26))}px monospace`;
   ctx.textAlign = 'center';
-  ctx.fillText('PLAYBREAK FIELD', cx, y + h * 0.34);
+  ctx.fillText('BORED HAVE FUN FIELD', cx, y + h * 0.34, w - 12);
 
   ctx.fillStyle = '#e2e8f0';
   ctx.font = `bold ${Math.max(10, Math.round(h * 0.24))}px monospace`;

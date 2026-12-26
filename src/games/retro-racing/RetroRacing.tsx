@@ -963,6 +963,15 @@ export const RetroRacing: React.FC = () => {
         // C. Render Traffic Vehicles (Sorted far-to-near for perfect depth ordering)
         const sortedTraffic = [...s.traffic].sort((a, b) => b.z - a.z);
 
+        const getSpriteDrawSize = (img: HTMLImageElement, targetWidth: number, fallbackHeight: number) => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            const drawW = targetWidth;
+            const drawH = drawW / (img.naturalWidth / img.naturalHeight);
+            return { drawW, drawH };
+          }
+          return { drawW: targetWidth, drawH: fallbackHeight };
+        };
+
         for (const car of sortedTraffic) {
           if (car.z < 0.6 || car.z > DRAW_DISTANCE) continue;
 
@@ -978,17 +987,16 @@ export const RetroRacing: React.FC = () => {
               ? assets.carGrey
               : assets.carGreen;
 
-          const drawW = proj.carWidthOnScreen;
-          const drawH = proj.carHeightOnScreen;
+          const { drawW, drawH } = getSpriteDrawSize(carImg, proj.carWidthOnScreen, proj.carHeightOnScreen);
 
-          // Tire Ground Shadow
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+          // Tire Ground Contact Shadow (anchored directly at wheel contact line proj.screenY)
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
           ctx.beginPath();
-          ctx.ellipse(proj.screenX, proj.screenY - 2, drawW * 0.46, drawH * 0.13, 0, 0, Math.PI * 2);
+          ctx.ellipse(proj.screenX, proj.screenY, drawW * 0.45, Math.max(2, drawH * 0.09), 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Vehicle Sprite
-          if (assetsRef.current.loaded && carImg.complete) {
+          // Vehicle Sprite (bottom-center wheel anchor, natural aspect ratio)
+          if (carImg.complete && carImg.naturalWidth > 0) {
             ctx.drawImage(carImg, proj.screenX - drawW * 0.5, proj.screenY - drawH, drawW, drawH);
           } else {
             ctx.fillStyle = car.carColor === 'blue' ? '#2563eb' : car.carColor === 'yellow' ? '#eab308' : car.carColor === 'grey' ? '#475569' : '#16a34a';
@@ -996,12 +1004,14 @@ export const RetroRacing: React.FC = () => {
           }
 
           // Rear Taillights Glow
-          const tailLightY = proj.screenY - drawH * 0.38;
-          ctx.fillStyle = '#ef4444';
+          const tailLightY = proj.screenY - drawH * 0.52;
+          const tlW = Math.max(2, 12 * proj.scale);
+          const tlH = Math.max(1.2, 4.2 * proj.scale);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.78)';
           ctx.shadowColor = '#ef4444';
-          ctx.shadowBlur = 5;
-          ctx.fillRect(proj.screenX - drawW * 0.38, tailLightY, 12 * proj.scale, 4.5 * proj.scale);
-          ctx.fillRect(proj.screenX + drawW * 0.38 - 12 * proj.scale, tailLightY, 12 * proj.scale, 4.5 * proj.scale);
+          ctx.shadowBlur = Math.min(6, 10 * proj.scale);
+          ctx.fillRect(proj.screenX - drawW * 0.37, tailLightY, tlW, tlH);
+          ctx.fillRect(proj.screenX + drawW * 0.37 - tlW, tailLightY, tlW, tlH);
           ctx.shadowBlur = 0;
         }
 
@@ -1009,26 +1019,29 @@ export const RetroRacing: React.FC = () => {
         // Sitting comfortably at PLAYER_Z = 1.6 near screen bottom
         const playerCurve = s.currentCurve * Math.pow(PLAYER_Z, 1.6) * 0.18;
         const playerProj = project3D(s.playerX, PLAYER_Z, playerCurve);
-        const playerW = playerProj.carWidthOnScreen;
-        const playerH = playerProj.carHeightOnScreen;
         const playerImg = assetsRef.current.carRed;
+        const { drawW: playerW, drawH: playerH } = getSpriteDrawSize(
+          playerImg,
+          playerProj.carWidthOnScreen,
+          playerProj.carHeightOnScreen
+        );
 
-        // Player Tire Contact Ground Shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+        // Player Tire Contact Ground Shadow (anchored directly under tires)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
         ctx.beginPath();
-        ctx.ellipse(playerProj.screenX, playerProj.screenY - 3, playerW * 0.46, playerH * 0.14, 0, 0, Math.PI * 2);
+        ctx.ellipse(playerProj.screenX, playerProj.screenY, playerW * 0.46, Math.max(4, playerH * 0.095), 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Steering Tilt Angle (Realistic chassis roll)
+        // Steering Tilt Angle (Pivot at bottom-center wheel contact point so tires stay grounded)
         ctx.save();
-        ctx.translate(playerProj.screenX, playerProj.screenY - playerH * 0.5);
+        ctx.translate(playerProj.screenX, playerProj.screenY);
         ctx.rotate(s.chassisTilt * (Math.PI / 180));
 
-        if (assetsRef.current.loaded && playerImg.complete) {
-          ctx.drawImage(playerImg, -playerW * 0.5, -playerH * 0.5, playerW, playerH);
+        if (playerImg.complete && playerImg.naturalWidth > 0) {
+          ctx.drawImage(playerImg, -playerW * 0.5, -playerH, playerW, playerH);
         } else {
           ctx.fillStyle = '#dc2626';
-          ctx.fillRect(-playerW * 0.45, -playerH * 0.5, playerW * 0.9, playerH);
+          ctx.fillRect(-playerW * 0.45, -playerH, playerW * 0.9, playerH);
         }
 
         // Active Brake Glow
@@ -1036,8 +1049,10 @@ export const RetroRacing: React.FC = () => {
           ctx.fillStyle = '#ff2222';
           ctx.shadowColor = '#ff0000';
           ctx.shadowBlur = 14;
-          ctx.fillRect(-playerW * 0.38, -playerH * 0.12, 20 * playerProj.scale, 7 * playerProj.scale);
-          ctx.fillRect(playerW * 0.38 - 20 * playerProj.scale, -playerH * 0.12, 20 * playerProj.scale, 7 * playerProj.scale);
+          const blW = 20 * playerProj.scale;
+          const blH = 7 * playerProj.scale;
+          ctx.fillRect(-playerW * 0.39, -playerH * 0.62, blW, blH);
+          ctx.fillRect(playerW * 0.39 - blW, -playerH * 0.62, blW, blH);
           ctx.shadowBlur = 0;
         }
 

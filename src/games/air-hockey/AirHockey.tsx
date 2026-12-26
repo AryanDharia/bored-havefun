@@ -448,6 +448,7 @@ export function AirHockey() {
         category: 'Arcade',
         playerCount: '1–2 Players',
         difficulty: 'Adaptive',
+        tier: 1,
         estimatedTime: '2–4 min',
         howToPlay: [],
         controls: [],
@@ -529,7 +530,7 @@ export function AirHockey() {
             <div className="absolute inset-0 flex items-center justify-center bg-slate-950/72 backdrop-blur-sm rounded-2xl p-4">
               <div className="w-full max-w-[330px] bg-slate-900/95 border border-slate-700/80 rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
                 <div className="text-center">
-                  <div className="text-xs font-black tracking-[0.2em] text-sky-400 uppercase">PlayBreak Arcade</div>
+                  <div className="text-xs font-black tracking-[0.2em] text-sky-400 uppercase">Bored Have Fun Arcade</div>
                   <h2 className="text-2xl font-black text-white mt-0.5">Air Hockey</h2>
                 </div>
 
