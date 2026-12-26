@@ -70,6 +70,12 @@ export interface SwingResult {
   sublabel: string;
 }
 
+export interface PendingSwingOutcome {
+  result: SwingResult;
+  flight: BallFlight | null;
+  contactTriggered: boolean;
+}
+
 export interface BaseballGameState {
   mode: BaseballMode;
   phase: BaseballPhase;
@@ -96,6 +102,8 @@ export interface BaseballGameState {
   batterAnimProgress: number;
   pitcherProgress: number;
   flight: BallFlight | null;
+  pendingSwing: PendingSwingOutcome | null;
+  contactFlash: number;
   lastResult: SwingResult | null;
   cameraShake: number;
   crowdExcitement: number;

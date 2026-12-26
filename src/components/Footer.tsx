@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gamepad2, Dices, ArrowUp, Keyboard } from 'lucide-react';
+import { Dices, ArrowUp, Keyboard } from 'lucide-react';
 import { GAMES } from '../lib/gamesRegistry';
 import { navigate } from '../lib/router';
 import { sounds } from '../lib/audio';
@@ -13,57 +13,57 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-20 border-t border-white/10 bg-[#08090d]/90 backdrop-blur-xl py-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-slate-950 font-black shadow-md shadow-orange-500/25">
-            <Gamepad2 className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display font-black text-lg text-white">BORED HAVE FUN</span>
-              <span className="text-xs font-mono-telemetry text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-bold">
-                FREE &amp; INSTANT
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Free online browser games for quick breaks, high scores, and fun with friends.
-            </p>
-          </div>
+    <footer className="relative z-10 border-t border-[#283044]/60 bg-[#0B0D14]/70 backdrop-blur-md pt-6 pb-24 md:pb-8 px-4 sm:px-6">
+      <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 border-b border-[#283044]/50">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-headline text-base font-bold text-[#FF6B00]">
+            BORED HAVE FUN
+          </span>
+          <span className="font-label text-xs text-[#94A3B8]">
+            // Instant Browser Arcade
+          </span>
+          <span className="font-label text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0B2920]/80 text-[#34D399] border border-[#34D399]/30 font-semibold">
+            FREE &amp; INSTANT
+          </span>
         </div>
 
         {/* Keyboard Shortcuts Cheat Sheet */}
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono-telemetry text-slate-400">
-          <span className="flex items-center gap-1 text-slate-500 font-bold">
-            <Keyboard className="w-3.5 h-3.5" />
+        <div className="flex flex-wrap items-center gap-2 text-xs font-label text-[#94A3B8]">
+          <span className="flex items-center gap-1 text-[#94A3B8] font-semibold">
+            <Keyboard className="w-3.5 h-3.5 text-[#FF6B00]" />
             SHORTCUTS:
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-200 shadow-xs font-medium">
-            <kbd className="px-1 py-0.5 rounded bg-white/10 text-orange-400 font-bold border border-white/10">R</kbd> Surprise Game
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-[#161A29]/80 border border-[#283044] text-[#F8FAFC]">
+            <kbd className="px-1 py-0.5 rounded bg-[#272E45] text-[#FF6B00] font-semibold">R</kbd>{' '}
+            Surprise Game
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-200 shadow-xs font-medium">
-            <kbd className="px-1 py-0.5 rounded bg-white/10 text-orange-400 font-bold border border-white/10">/</kbd> Search
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-[#161A29]/80 border border-[#283044] text-[#F8FAFC]">
+            <kbd className="px-1 py-0.5 rounded bg-[#272E45] text-[#FF6B00] font-semibold">/</kbd>{' '}
+            Search
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-200 shadow-xs font-medium">
-            <kbd className="px-1 py-0.5 rounded bg-white/10 text-orange-400 font-bold border border-white/10">ESC</kbd> Reset
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-[#161A29]/80 border border-[#283044] text-[#F8FAFC]">
+            <kbd className="px-1 py-0.5 rounded bg-[#272E45] text-[#FF6B00] font-semibold">ESC</kbd>{' '}
+            Reset
           </span>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3 text-xs font-display">
+        <div className="flex items-center gap-2 text-xs font-semibold">
           <button
+            type="button"
             onClick={handleRandomPlay}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-white/10 shadow-xs"
+            className="px-3.5 py-2 rounded-[10px] bg-[#161A29]/80 hover:bg-[#1E2436] text-[#F8FAFC] transition-colors flex items-center gap-1.5 cursor-pointer border border-[#283044] hover:border-[#FF6B00]/60"
           >
-            <Dices className="w-3.5 h-3.5 text-orange-400" />
+            <Dices className="w-3.5 h-3.5 text-[#FF6B00]" />
             Random Game
           </button>
           <button
+            type="button"
             onClick={() => {
               sounds.playClick();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-white/10 shadow-xs"
+            className="px-3.5 py-2 rounded-[10px] bg-[#161A29]/80 hover:bg-[#1E2436] text-[#F8FAFC] transition-colors flex items-center gap-1.5 cursor-pointer border border-[#283044] hover:border-[#FF6B00]/60"
           >
             <ArrowUp className="w-3.5 h-3.5" />
             Top
@@ -71,17 +71,14 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono-telemetry text-slate-500">
-        <span>© 2026 Bored Have Fun • Free Online Browser Games</span>
-        
-        {/* Subtle Developer Branding */}
-        <div className="flex items-center gap-2 text-slate-400 font-medium">
-          <span className="px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 text-[10px] font-bold text-orange-400 font-mono-telemetry">
+      <div className="max-w-[1280px] mx-auto mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-label text-[#94A3B8]">
+        <span>© 2026 Bored Have Fun • {GAMES.length} Free Games • Zero Downloads</span>
+
+        <div className="flex items-center gap-2">
+          <span className="px-1.5 py-0.5 rounded bg-[#351700]/80 border border-[#FF6B00]/30 text-[10px] font-bold text-[#FFB693]">
             CC
           </span>
-          <span className="text-slate-400 font-medium tracking-wide">
-            Developed by CodeCanvas
-          </span>
+          <span>Developed by CodeCanvas</span>
         </div>
 
         <span>NO TRACKING • NO COOKIES • NO PAYWALLS</span>

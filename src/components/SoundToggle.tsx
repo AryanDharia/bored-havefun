@@ -12,15 +12,16 @@ export const SoundToggle: React.FC = () => {
 
   return (
     <button
+      type="button"
       onClick={toggle}
       title={enabled ? 'Mute sound effects' : 'Unmute sound effects'}
-      aria-label="Toggle sound"
-      className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all border border-transparent hover:border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+      aria-label="Toggle arcade sound effects"
+      className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] bg-[#161A29]/65 backdrop-blur-md border border-[#283044] text-[#94A3B8] hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/50 cursor-pointer"
     >
       {enabled ? (
-        <Volume2 className="w-5 h-5 text-emerald-400" />
+        <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#34D399]" />
       ) : (
-        <VolumeX className="w-5 h-5 text-slate-500" />
+        <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />
       )}
     </button>
   );

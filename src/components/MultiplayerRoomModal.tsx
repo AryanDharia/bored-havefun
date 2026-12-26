@@ -99,7 +99,7 @@ export const MultiplayerRoomModal: React.FC<MultiplayerRoomModalProps> = ({
     try {
       localStorage.setItem('playbreak_player_name', displayName.trim());
       const network = new RoomNetwork();
-      await network.createRoom('', displayName);
+      await network.createRoom('', displayName, { maxPlayers });
 
       setRoomNetwork(network);
       setPlayers(network.players);
@@ -637,8 +637,14 @@ export const MultiplayerRoomModal: React.FC<MultiplayerRoomModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono-telemetry font-bold px-2 py-0.5 rounded bg-emerald-950/50 text-emerald-400 border border-emerald-800">
-                        READY
+                      <span
+                        className={`text-[10px] font-mono-telemetry font-bold px-2 py-0.5 rounded border ${
+                          p.isReady === false
+                            ? 'bg-amber-950/50 text-amber-300 border-amber-700'
+                            : 'bg-emerald-950/50 text-emerald-400 border-emerald-800'
+                        }`}
+                      >
+                        {p.isReady === false ? 'WAITING' : 'READY'}
                       </span>
 
                       {/* Remove Player control: Only visible to host and never for host's own row */}
@@ -707,7 +713,19 @@ export const MultiplayerRoomModal: React.FC<MultiplayerRoomModalProps> = ({
                 <span>Leave Room</span>
               </button>
 
-              {roomNetwork.isHost ? (
+              <button
+            type="button"
+            onClick={() => {
+              sounds.playClick();
+              const me = players.find((p) => p.id === roomNetwork.myId);
+              roomNetwork.toggleReady(!(me?.isReady ?? true));
+            }}
+            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono-telemetry font-bold text-slate-200 transition-colors cursor-pointer"
+          >
+            {players.find((p) => p.id === roomNetwork.myId)?.isReady ? '✅ Ready (Click to toggle)' : '⏳ Not Ready (Click when ready)'}
+          </button>
+
+          {roomNetwork.isHost ? (
                 <button
                   onClick={handleLaunchOnlineGame}
                   disabled={players.length < minPlayers}

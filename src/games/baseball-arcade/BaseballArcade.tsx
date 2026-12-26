@@ -129,6 +129,8 @@ export function BaseballArcade() {
     s.swingTriggered = false;
     s.pitcherProgress = 0;
     s.flight = null;
+    s.pendingSwing = null;
+    s.contactFlash = 0;
     s.phase = 'ready';
     s.phaseTimerSec = 0.65;
     s.batterState = 'ready';
@@ -181,33 +183,13 @@ export function BaseballArcade() {
 
     if (s.phase === 'windup') {
       const { result, flight } = evaluateSwingTiming(0, s.currentPitch, s.mode, s.streak);
-      audioRef.current?.playStrike();
-      applySwingResultToState(s, result, flight);
-      if (getPhase(s) === 'gameover') finishGame();
-      else syncHud();
+      s.pendingSwing = { result, flight, contactTriggered: false };
       return;
     }
 
     const { result, flight } = evaluateSwingTiming(s.ballZ, s.currentPitch, s.mode, s.streak);
-    if (result.outcome === 'miss' || result.outcome === 'strike') {
-      audioRef.current?.playStrike();
-    } else if (result.outcome === 'homerun') {
-      audioRef.current?.playBatCrack(true);
-      audioRef.current?.playCrowdCheer(true);
-      const canvas = canvasRef.current;
-      if (canvas) spawnHomeRunBurst(canvas.width, canvas.height);
-    } else {
-      audioRef.current?.playBatCrack(false);
-      if (result.outcome !== 'foul') audioRef.current?.playCrowdCheer(false);
-    }
-
-    applySwingResultToState(s, result, flight);
-    if (getPhase(s) === 'gameover') {
-      finishGame();
-    } else {
-      syncHud();
-    }
-  }, [finishGame, syncHud]);
+    s.pendingSwing = { result, flight, contactTriggered: false };
+  }, []);
 
   // Keyboard bindings
   useEffect(() => {
@@ -251,8 +233,9 @@ export function BaseballArcade() {
       const s = stateRef.current;
 
       if (!pausedRef.current && s.phase !== 'menu' && s.phase !== 'gameover') {
-        // Decay camera shake and crowd excitement
+        // Decay camera shake, contact flash, and crowd excitement
         s.cameraShake = Math.max(0, s.cameraShake - dt * 2.4);
+        s.contactFlash = Math.max(0, s.contactFlash - dt * 4.5);
         s.crowdExcitement = Math.max(0, s.crowdExcitement - dt * 0.65);
 
         // Home Run Derby timer
@@ -263,14 +246,53 @@ export function BaseballArcade() {
           }
         }
 
-        // Smooth batter swing animation progress
-        if (s.batterState === 'swing') {
-          s.batterAnimProgress = Math.min(1, s.batterAnimProgress + dt * 5.2);
+        // Smooth batter swing -> contact -> follow-through -> recovery animation
+        if (s.batterState === 'swing' || s.batterState === 'contact') {
+          s.batterAnimProgress = Math.min(1, s.batterAnimProgress + dt * 4.6);
+
+          // Trigger ball contact right when the bat sweeps across the hitting zone (progress >= 0.48)
+          if (
+            s.batterAnimProgress >= 0.48 &&
+            s.pendingSwing &&
+            !s.pendingSwing.contactTriggered
+          ) {
+            s.pendingSwing.contactTriggered = true;
+            const { result, flight } = s.pendingSwing;
+
+            if (result.outcome === 'miss' || result.outcome === 'strike') {
+              audioRef.current?.playStrike();
+              applySwingResultToState(s, result, null);
+              if (getPhase(s) === 'gameover') {
+                finishGame();
+              } else {
+                syncHud();
+              }
+            } else {
+              s.batterState = 'contact';
+              s.contactFlash = 1.0;
+              if (result.outcome === 'homerun') {
+                audioRef.current?.playBatCrack(true);
+                audioRef.current?.playCrowdCheer(true);
+                const canvas = canvasRef.current;
+                if (canvas) spawnHomeRunBurst(canvas.width, canvas.height);
+              } else {
+                audioRef.current?.playBatCrack(false);
+                if (result.outcome !== 'foul') audioRef.current?.playCrowdCheer(false);
+              }
+              applySwingResultToState(s, result, flight);
+              if (getPhase(s) === 'gameover') {
+                finishGame();
+              } else {
+                syncHud();
+              }
+            }
+          }
+
           if (s.batterAnimProgress >= 1) {
             s.batterState =
               s.lastResult?.outcome === 'homerun'
                 ? 'celebrate'
-                : s.lastResult?.outcome === 'miss'
+                : s.lastResult?.outcome === 'miss' || s.lastResult?.outcome === 'strike'
                   ? 'miss'
                   : 'follow';
           }

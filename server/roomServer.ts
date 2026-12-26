@@ -155,6 +155,7 @@ export interface ActiveRoom {
   wordChoices: ScribbleWord[];
   strokes: DrawingStroke[];
   guessedPlayerIds: Set<string>;
+  revealedHintIndices: number[];
   turnTimeLeft: number;
   turnTimer: NodeJS.Timeout | null;
 }
@@ -373,6 +374,7 @@ export class MultiplayerRoomServer {
           wordChoices: [],
           strokes: [],
           guessedPlayerIds: new Set(),
+          revealedHintIndices: [],
           turnTimeLeft: 80,
           turnTimer: null
         };
@@ -471,6 +473,7 @@ export class MultiplayerRoomServer {
             wordChoices: [],
             strokes: [],
             guessedPlayerIds: new Set(),
+            revealedHintIndices: [],
             turnTimeLeft: 80,
             turnTimer: null
           };
@@ -787,15 +790,21 @@ export class MultiplayerRoomServer {
         room.state = 'drawing';
         room.strokes = [];
         room.guessedPlayerIds.clear();
+        room.revealedHintIndices = [];
         room.turnTimeLeft = 80;
         room.lastActivity = Date.now();
 
         // Send secret word ONLY to drawer
         socket.emit('SCRIBBLE_DRAWER_SECRET_WORD', { secretWord: room.secretWord });
 
-        // Broadcast round start to all players with ONLY word length
+        // Broadcast round start to all players with ONLY word mask (spaces preserved)
+        const wordMask = room.secretWord
+          .split('')
+          .map((ch) => (ch === ' ' ? ' ' : '_'))
+          .join('');
         this.io.to(room.code).emit('SCRIBBLE_ROUND_START', {
           wordLength: room.secretWord.length,
+          wordMask,
           drawerIndex: room.currentDrawerIndex,
           drawerId: currentDrawer.id,
           drawerName: currentDrawer.name,
@@ -819,6 +828,26 @@ export class MultiplayerRoomServer {
           // Broadcast stroke to everyone except the drawer
           socket.to(room.code).emit('SCRIBBLE_DRAW_STROKE', stroke);
         }
+      });
+
+      socket.on('SCRIBBLE_DRAW_FILL', (fillPayload) => {
+        const mapping = this.socketToRoom.get(socket.id);
+        if (!mapping) return;
+        const room = this.rooms.get(mapping.roomCode);
+        if (!room) return;
+        const currentDrawer = room.players[room.currentDrawerIndex];
+        if (!currentDrawer || currentDrawer.socketId !== socket.id) return;
+        socket.to(room.code).emit('SCRIBBLE_DRAW_FILL', fillPayload);
+      });
+
+      socket.on('SCRIBBLE_UNDO', () => {
+        const mapping = this.socketToRoom.get(socket.id);
+        if (!mapping) return;
+        const room = this.rooms.get(mapping.roomCode);
+        if (!room) return;
+        const currentDrawer = room.players[room.currentDrawerIndex];
+        if (!currentDrawer || currentDrawer.socketId !== socket.id) return;
+        socket.to(room.code).emit('SCRIBBLE_UNDO');
       });
 
       socket.on('SCRIBBLE_CLEAR_CANVAS', () => {
@@ -852,7 +881,7 @@ export class MultiplayerRoomServer {
           return; // Already guessed
         }
 
-        const guessRaw = (payload?.text || '').trim();
+        const guessRaw = (payload?.text || payload?.guessText || '').trim();
         const guess = guessRaw.toUpperCase();
         if (!guess) return;
 
@@ -1007,6 +1036,23 @@ export class MultiplayerRoomServer {
       room.turnTimeLeft--;
       this.io.to(room.code).emit('SCRIBBLE_TIME_SYNC', { timeLeft: room.turnTimeLeft });
 
+      if ((room.turnTimeLeft === 48 || room.turnTimeLeft === 22) && room.secretWord.length >= 3) {
+        const eligible = room.secretWord
+          .split('')
+          .map((ch, idx) => (ch !== ' ' && !room.revealedHintIndices.includes(idx) ? idx : -1))
+          .filter((idx) => idx !== -1);
+        if (eligible.length > 1) {
+          const pick = eligible[Math.floor(Math.random() * eligible.length)];
+          room.revealedHintIndices.push(pick);
+          const revealed = new Set(room.revealedHintIndices);
+          const wordMask = room.secretWord
+            .split('')
+            .map((ch, idx) => (ch === ' ' ? ' ' : revealed.has(idx) ? ch : '_'))
+            .join('');
+          this.io.to(room.code).emit('SCRIBBLE_HINT_REVEAL', { wordMask });
+        }
+      }
+
       if (room.turnTimeLeft <= 0) {
         this.endTurn(room, "Time's up!");
       }
@@ -1101,7 +1147,8 @@ export class MultiplayerRoomServer {
 }
 
 // Standalone entrypoint
-if (import.meta.url === `file://${process.argv[1]}`) {
+import { pathToFileURL } from 'node:url';
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const PORT = parseInt(process.env.PORT || '3001', 10);
   const server = new MultiplayerRoomServer();
   server.listen(PORT);

@@ -2,14 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { GameInfo } from '../types';
 import { navigate } from '../lib/router';
 import { sounds } from '../lib/audio';
-import {
-  Play,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Users,
-  ExternalLink
-} from 'lucide-react';
+import { GameIcon } from '../lib/gameIcons';
+import { Play, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 
 interface FeaturedCarouselProps {
   featuredGames: GameInfo[];
@@ -23,7 +17,6 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ featuredGame
   const total = featuredGames.length;
   const currentGame = featuredGames[currentIndex] || featuredGames[0];
 
-  // Auto-advance every 6.5s unless hovered
   useEffect(() => {
     if (isPaused || total <= 1) return;
     const timer = setInterval(() => {
@@ -52,7 +45,6 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ featuredGame
     navigate(`/games/${id}`);
   };
 
-  // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
@@ -71,188 +63,204 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ featuredGame
 
   return (
     <div
-      className="relative w-full overflow-hidden"
+      className="relative w-full"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-3 px-1">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-          <h2 className="text-sm font-mono tracking-wider font-bold uppercase text-slate-300 flex items-center gap-2">
-            <span>FEATURED ARCADES // SPOTLIGHT [0{currentIndex + 1}/0{total}]</span>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider bg-orange-500/15 text-orange-400 border border-orange-500/30">
-              DAILY REFRESH
+      <div className="flex items-center justify-between gap-4 mb-3 sm:mb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#FF6B00]" />
+          <h2 className="font-label text-xs font-semibold text-[#F8FAFC] uppercase tracking-wider">
+            <span className="sm:hidden">
+              SPOTLIGHT{' '}
+              <span className="text-[#FF6B00] tabular-nums">
+                [0{currentIndex + 1}/0{total}]
+              </span>
+            </span>
+            <span className="hidden sm:inline">
+              FEATURED ARCADES // SPOTLIGHT{' '}
+              <span className="text-[#FF6B00] tabular-nums">
+                [0{currentIndex + 1}/0{total}]
+              </span>
             </span>
           </h2>
+          <span className="font-label text-[11px] sm:text-xs px-2 py-0.5 rounded-[6px] bg-[#351700]/75 text-[#FFB693] border border-[#FF6B00]/30 uppercase">
+            DAILY REFRESH
+          </span>
         </div>
 
         {/* Carousel controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="hidden sm:flex items-center gap-1">
           <button
             type="button"
             onClick={handlePrev}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-            aria-label="Previous game"
+            aria-label="Previous featured game"
+            className="w-9 h-9 rounded-[10px] bg-[#161A29]/65 backdrop-blur-md border border-[#283044] text-[#94A3B8] hover:border-[#FF6B00] hover:text-[#FF6B00] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             type="button"
             onClick={handleNext}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-            aria-label="Next game"
+            aria-label="Next featured game"
+            className="w-9 h-9 rounded-[10px] bg-[#161A29]/65 backdrop-blur-md border border-[#283044] text-[#94A3B8] hover:border-[#FF6B00] hover:text-[#FF6B00] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      {/* Main Showcase Banner (Steam / Industrial Style) */}
-      <div className="relative rounded-2xl bg-gradient-to-b from-[#161922] to-[#0c0d12] border border-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden">
-        {/* Subtle dot matrix pattern overlay */}
+      {/* Mobile Compact Spotlight Card */}
+      <article className="sm:hidden rounded-[18px] bg-[#161A29]/60 backdrop-blur-xl border border-[#283044]/80 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col gap-4">
         <div
-          className="absolute inset-0 opacity-15 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)',
-            backgroundSize: '16px 16px',
-          }}
-        />
+          onClick={() => handlePlay(currentGame.id)}
+          className="rounded-[10px] bg-[#0B0D14]/80 border border-[#283044]/60 py-8 px-4 flex flex-col items-center justify-center gap-2 cursor-pointer"
+        >
+          <div className="w-16 h-16 rounded-[14px] bg-[#351700]/60 border border-[#FF6B00]/40 flex items-center justify-center text-[#F8FAFC]">
+            <GameIcon gameId={currentGame.id} fallback={currentGame.icon} className="w-9 h-9" />
+          </div>
+          <p className="font-label text-xs font-semibold text-[#FF6B00] uppercase tracking-wider text-center">
+            {currentGame.name.toUpperCase()}
+          </p>
+          <p className="font-label text-xs text-[#94A3B8] text-center line-clamp-1">
+            {currentGame.tags?.slice(0, 4).join(' • ')}
+          </p>
+        </div>
 
-        {/* Diagonal industrial slash accent */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-headline text-base font-bold text-[#F8FAFC] truncate">
+              {currentGame.name}
+            </p>
+            <p className="font-label text-xs text-[#94A3B8] truncate">
+              {currentGame.category} • {currentGame.playerCount}
+              {currentGame.estimatedTime ? ` • ${currentGame.estimatedTime}` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => handlePlay(currentGame.id)}
+            className="px-3.5 py-2 rounded-[6px] bg-[#FF6B00] text-[#090A0F] font-semibold text-sm uppercase shrink-0 cursor-pointer"
+          >
+            Play
+          </button>
+        </div>
+      </article>
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 items-center">
-          {/* Left: Game Overview & Details */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div>
-              {/* Badges row */}
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className="px-2.5 py-1 rounded font-mono text-[11px] font-bold tracking-wider bg-orange-500/15 text-orange-400 border border-orange-500/30 uppercase">
-                  {currentGame.category}
+      {/* Desktop Translucent Glass Spotlight Arena */}
+      <div className="hidden sm:block rounded-[24px] bg-[#161A29]/55 backdrop-blur-xl border border-[#283044]/80 p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Info Column */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-label text-xs px-2.5 py-1 rounded-[6px] bg-[#351700]/80 text-[#FFB693] border border-[#FF6B00]/30 uppercase">
+                {currentGame.category}
+              </span>
+              <span className="font-label text-xs px-2.5 py-1 rounded-[6px] bg-[#1E2436]/70 border border-[#283044] text-[#94A3B8]">
+                {currentGame.playerCount}
+              </span>
+              {currentGame.estimatedTime && (
+                <span className="font-label text-xs px-2.5 py-1 rounded-[6px] bg-[#1E2436]/70 border border-[#283044] text-[#94A3B8]">
+                  {currentGame.estimatedTime}
                 </span>
-                <span className="px-2.5 py-1 rounded font-mono text-[11px] font-medium text-slate-300 bg-white/5 border border-white/10 flex items-center gap-1.5">
-                  <Users className="w-3 h-3 text-slate-400" />
-                  {currentGame.playerCount}
+              )}
+              {currentGame.difficulty && (
+                <span className="font-label text-xs px-2.5 py-1 rounded-[6px] bg-[#0B2920]/80 text-[#A7F3D0] border border-[#34D399]/30">
+                  {currentGame.difficulty}
                 </span>
-                {currentGame.estimatedTime && (
-                  <span className="px-2.5 py-1 rounded font-mono text-[11px] font-medium text-slate-300 bg-white/5 border border-white/10 flex items-center gap-1.5">
-                    <Clock className="w-3 h-3 text-slate-400" />
-                    {currentGame.estimatedTime}
-                  </span>
-                )}
-                {currentGame.difficulty && (
-                  <span className="px-2.5 py-1 rounded font-mono text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-                    {currentGame.difficulty}
-                  </span>
-                )}
-              </div>
-
-              {/* Title & Tagline */}
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white mb-2 flex items-center gap-3">
-                <span>{currentGame.icon}</span>
-                <span>{currentGame.name}</span>
-              </h3>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mb-4 line-clamp-2 sm:line-clamp-3">
-                {currentGame.description}
-              </p>
-
-              {/* How to play bullets */}
-              {currentGame.howToPlay && currentGame.howToPlay.length > 0 && (
-                <div className="hidden sm:flex flex-col gap-1.5 mb-6 text-xs text-slate-400 border-l-2 border-orange-500/40 pl-3">
-                  {currentGame.howToPlay.slice(0, 2).map((item, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="text-orange-500 font-mono text-[10px]">0{i + 1}</span>
-                      <span className="line-clamp-1">{item}</span>
-                    </div>
-                  ))}
-                </div>
               )}
             </div>
 
-            {/* Launch CTA Bar */}
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-[14px] bg-[#FF6B00]/15 border border-[#FF6B00]/40 flex items-center justify-center text-[#F8FAFC] shrink-0">
+                <GameIcon gameId={currentGame.id} fallback={currentGame.icon} className="w-7 h-7" />
+              </div>
+              <h3 className="font-headline text-[26px] leading-[32px] md:text-[36px] md:leading-[44px] font-bold text-[#F8FAFC] tracking-tight">
+                {currentGame.name}
+              </h3>
+            </div>
+
+            <p className="text-base text-[#94A3B8] leading-relaxed line-clamp-2">
+              {currentGame.description}
+            </p>
+
+            {/* Arcade Rules List */}
+            {currentGame.howToPlay && currentGame.howToPlay.length > 0 && (
+              <div className="flex flex-col gap-2 py-2.5 border-y border-[#283044]/50">
+                {currentGame.howToPlay.slice(0, 2).map((rule, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <span className="font-label text-xs text-[#FF6B00] tabular-nums mt-0.5">
+                      0{i + 1}
+                    </span>
+                    <p className="text-sm text-[#94A3B8] line-clamp-1">{rule}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
               <button
                 type="button"
                 onClick={() => handlePlay(currentGame.id)}
-                className="px-8 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-sm tracking-wide uppercase transition-all shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2.5 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[10px] bg-[#FF6B00] text-[#090A0F] font-semibold text-sm uppercase tracking-wider shadow-[0_0_24px_rgba(255,107,0,0.35)] hover:bg-[#FF8C42] active:scale-95 transition-all duration-150 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
-                Play {currentGame.name} Now
+                <span>Play {currentGame.name} Now</span>
               </button>
-
-              <span className="text-xs font-mono text-slate-400 hidden sm:inline">
+              <span className="font-label text-xs text-[#94A3B8]">
                 Instant Launch • Zero Installs
               </span>
             </div>
           </div>
 
-          {/* Right: Steam-Style Visual Stage & Thumbnail Selector */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            {/* Big Stage Visual Card */}
+          {/* Right Preview Arena + Thumbnails */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
             <div
               onClick={() => handlePlay(currentGame.id)}
-              className="w-full aspect-video rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-white/15 p-6 flex flex-col items-center justify-center text-center shadow-2xl relative group cursor-pointer hover:border-orange-500/50 transition-all overflow-hidden"
+              className="relative rounded-[18px] overflow-hidden border border-[#283044] bg-[#0B0D14]/80 backdrop-blur-md aspect-video flex flex-col items-center justify-center p-6 cursor-pointer group hover:border-[#FF6B00]/60 transition-colors"
             >
-              {/* Glow backdrop */}
-              <div className="absolute inset-0 bg-radial-gradient from-orange-500/10 via-transparent to-transparent opacity-50 group-hover:opacity-80 transition-opacity" />
-
-              <span className="text-6xl sm:text-7xl mb-3 transform group-hover:scale-110 transition-transform duration-200 drop-shadow-xl">
-                {currentGame.icon}
-              </span>
-              <div className="font-mono text-xs uppercase tracking-widest text-orange-400 font-bold mb-1">
-                {currentGame.name}
+              <div className="w-20 h-20 rounded-[20px] bg-[#351700]/60 border border-[#FF6B00]/40 flex items-center justify-center text-[#F8FAFC] mb-4 group-hover:scale-105 transition-transform">
+                <GameIcon gameId={currentGame.id} fallback={currentGame.icon} className="w-11 h-11" />
               </div>
-              <span className="text-xs text-slate-400 line-clamp-1 max-w-xs">
-                {currentGame.tags?.join(' • ')}
-              </span>
-
-              {/* Hover overlay hint */}
-              <div className="absolute bottom-3 right-3 text-[10px] font-mono text-white/70 bg-black/60 px-2 py-1 rounded backdrop-blur border border-white/10 flex items-center gap-1 group-hover:text-orange-300">
+              <p className="font-label text-xs font-semibold text-[#FF6B00] uppercase tracking-wider">
+                {currentGame.name.toUpperCase()}
+              </p>
+              <p className="font-label text-xs text-[#94A3B8] mt-1 text-center line-clamp-1 max-w-xs">
+                {currentGame.tags?.slice(0, 4).join(' • ')}
+              </p>
+              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1E2436]/80 backdrop-blur-md border border-[#283044] text-[#F8FAFC] font-label text-xs uppercase group-hover:border-[#FF6B00] transition-colors">
                 <span>LAUNCH GAME</span>
-                <ExternalLink className="w-3 h-3" />
-              </div>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </span>
             </div>
 
-            {/* Thumbnail Strip (Steam style) */}
-            <div className="grid grid-cols-4 gap-2 w-full mt-3">
-              {featuredGames.slice(0, 4).map((game, idx) => (
-                <button
-                  key={game.id}
-                  type="button"
-                  onClick={() => handleSelect(idx)}
-                  className={`p-2 rounded-lg text-left border transition-all cursor-pointer flex flex-col items-center justify-center ${
-                    idx === currentIndex
-                      ? 'bg-orange-500/15 border-orange-500 text-white shadow-md'
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <span className="text-lg">{game.icon}</span>
-                  <span className="text-[10px] font-mono font-bold truncate max-w-full mt-1">
-                    {game.name}
-                  </span>
-                </button>
-              ))}
+            {/* 4 Thumbnail Selectors */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {featuredGames.slice(0, 4).map((game, idx) => {
+                const active = idx === currentIndex;
+                return (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={() => handleSelect(idx)}
+                    className={`rounded-[10px] backdrop-blur-md border p-2.5 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#351700]/60 border-[#FF6B00] text-[#F8FAFC]'
+                        : 'bg-[#1E2436]/45 border-[#283044] text-[#94A3B8] hover:border-[#FF6B00]/60'
+                    }`}
+                  >
+                    <GameIcon gameId={game.id} fallback={game.icon} className="w-5 h-5" />
+                    <span className="text-xs font-medium truncate max-w-full text-center">
+                      {game.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
-
-        {/* Carousel Progress Dots */}
-        <div className="flex items-center justify-center gap-2 pb-4">
-          {featuredGames.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handleSelect(idx)}
-              className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                idx === currentIndex ? 'w-8 bg-orange-500' : 'w-2 bg-white/20 hover:bg-white/40'
-              }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
         </div>
       </div>
     </div>

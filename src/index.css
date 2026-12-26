@@ -9,15 +9,15 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-main: #08090d;
-    --bg-surface: #11131c;
-    --bg-surface-elevated: #181b27;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --accent: #f97316;
-    --accent-hover: #ea580c;
-    --accent-secondary: #f59e0b;
+    --bg-main: #090A0F;
+    --bg-surface: #0D0F17;
+    --bg-surface-elevated: #161A29;
+    --border-color: #283044;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --accent: #FF6B00;
+    --accent-hover: #FF8C42;
+    --accent-secondary: #34D399;
   }
 }
 
@@ -25,14 +25,14 @@
 @media (prefers-color-scheme: light) {
   :root, html, body {
     color-scheme: dark !important;
-    background-color: #08090d !important;
-    color: #f8fafc !important;
+    background-color: #090A0F !important;
+    color: #F8FAFC !important;
   }
 }
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Instrument Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-main);
   color: var(--text-primary);
   min-height: 100vh;
@@ -42,15 +42,36 @@ body {
 }
 
 /* Distinctive Arcade Typography & Structural Hierarchy */
-.font-display {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+.font-display,
+.font-headline {
+  font-family: 'Wix Madefor Display', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+.font-label,
 .font-mono-telemetry {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'Source Code Pro', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Precision Architectural Grid Pattern (replaces generic blurry AI gradient orbs) */
+/* Translucent Arcade Dot Grid Backdrop */
+.arcade-dot-grid {
+  background-image: radial-gradient(rgba(255, 107, 0, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@media (min-width: 768px) {
+  .arcade-dot-grid {
+    background-size: 28px 28px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Precision Architectural Grid Pattern */
 .arcade-grid-bg {
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),

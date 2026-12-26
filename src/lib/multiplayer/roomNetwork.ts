@@ -181,6 +181,7 @@ export class RoomNetwork {
   private onConnectionStatusCallbacks: Set<(status: 'connecting' | 'connected' | 'disconnected', err?: string) => void> = new Set();
 
   public gameId: string = 'scrb';
+  public maxPlayers: number = 8;
 
   constructor(gameId: string = 'scrb') {
     this.gameId = gameId;
@@ -294,7 +295,10 @@ export class RoomNetwork {
       'SCRIBBLE_DRAWER_SECRET_WORD',
       'SCRIBBLE_ROUND_START',
       'SCRIBBLE_DRAW_STROKE',
+      'SCRIBBLE_DRAW_FILL',
+      'SCRIBBLE_UNDO',
       'SCRIBBLE_CLEAR_CANVAS',
+      'SCRIBBLE_HINT_REVEAL',
       'SCRIBBLE_CLOSE_GUESS',
       'SCRIBBLE_CORRECT_GUESS_SELF',
       'SCRIBBLE_CORRECT_GUESS_BROADCAST',
@@ -302,6 +306,7 @@ export class RoomNetwork {
       'SCRIBBLE_TIME_SYNC',
       'SCRIBBLE_ROUND_REVEAL',
       'SCRIBBLE_GAME_OVER',
+      'SCRIBBLE_PLAY_AGAIN',
       'LUDO_GAME_START',
       'LUDO_ROLL_DICE',
       'LUDO_MOVE_TOKEN',
@@ -368,12 +373,12 @@ export class RoomNetwork {
               const newPlayer = (msg.payload as { player: RoomPlayer }).player;
               if (newPlayer) {
                 const existingIdx = this.players.findIndex((p) => p.id === newPlayer.id);
-                if (existingIdx < 0 && this.players.length >= 4) {
+                if (existingIdx < 0 && this.players.length >= this.maxPlayers) {
                   this.sendBroadcast({
                     type: 'ROOM_JOIN_REJECT',
                     senderId: this.myId,
                     senderName: this.myName,
-                    payload: { targetPlayerId: newPlayer.id, reason: 'Room is full (maximum 4 players).' },
+                    payload: { targetPlayerId: newPlayer.id, reason: `Room is full (maximum ${this.maxPlayers} players).` },
                     timestamp: Date.now()
                   });
                   return;
@@ -410,12 +415,12 @@ export class RoomNetwork {
         const newPlayer = (msg.payload as { player: RoomPlayer }).player;
         if (newPlayer) {
           const existingIdx = this.players.findIndex((p) => p.id === newPlayer.id);
-          if (existingIdx < 0 && this.players.length >= 4) {
+          if (existingIdx < 0 && this.players.length >= this.maxPlayers) {
             conn.send({
               type: 'ROOM_JOIN_REJECT',
               senderId: this.myId,
               senderName: this.myName,
-              payload: { reason: 'Room is full (maximum 4 players).' },
+              payload: { reason: `Room is full (maximum ${this.maxPlayers} players).` },
               timestamp: Date.now()
             });
             return;
@@ -467,6 +472,15 @@ export class RoomNetwork {
           this.isHost = me.isHost;
         }
         this.notifyPlayersChanged();
+      }
+      return;
+    }
+
+    if (msg.type === 'ROOM_PLAYER_READY' && this.isHost) {
+      const { playerId, isReady } = (msg.payload || {}) as { playerId?: string; isReady?: boolean };
+      if (playerId) {
+        this.players = this.players.map((p) => (p.id === playerId ? { ...p, isReady: Boolean(isReady) } : p));
+        this.broadcastPlayerList();
       }
       return;
     }
@@ -538,6 +552,22 @@ export class RoomNetwork {
     this.broadcastPlayerList();
   }
 
+  public toggleReady(isReady: boolean) {
+    this.players = this.players.map((p) => (p.id === this.myId ? { ...p, isReady } : p));
+    this.notifyPlayersChanged();
+    if (this.isHost) {
+      this.broadcastPlayerList();
+    } else {
+      this.broadcast({
+        type: 'ROOM_PLAYER_READY',
+        senderId: this.myId,
+        senderName: this.myName,
+        payload: { playerId: this.myId, isReady },
+        timestamp: Date.now(),
+      });
+    }
+  }
+
   public broadcastPlayerList() {
     this.broadcast({
       type: 'ROOM_PLAYER_LIST',
@@ -558,6 +588,7 @@ export class RoomNetwork {
     if (options?.gameId) {
       this.gameId = options.gameId;
     }
+    this.maxPlayers = options?.maxPlayers ?? 8;
     this.cleanup();
     this.myName = hostName.trim() || 'Host';
     if (options?.avatarColor) {

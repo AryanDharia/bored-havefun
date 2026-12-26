@@ -953,6 +953,35 @@ export const GAMES: GameInfo[] = [
       { key: 'P / Esc', action: 'Pause / Resume' }
     ],
     tags: ['mini-golf', 'golf', 'putting', 'physics', 'sports', 'arcade', 'windmill', 'courses', 'par', 'quick']
+  },
+  {
+    id: 'carrom',
+    name: 'Carrom Board',
+    subtitle: 'Classic Strike & Pocket',
+    description: 'Top-down Carrom Board with realistic coin-to-coin physics, Queen cover rules, smart AI opponent, Local 2-Player, and Practice mode.',
+    icon: '🎯',
+    badgeColor: '#f97316',
+    category: 'Board',
+    additionalCategories: ['Arcade', 'Multiplayer'],
+    playerCount: '1–2 Players',
+    difficulty: 'Adaptive',
+    estimatedTime: '4–8 min',
+    featured: true,
+    tier: 1,
+    howToPlay: [
+      'Slide the striker along your baseline using the slider or by dragging it sideways.',
+      'Drag backwards from the striker to set angle and shot power, then release to strike.',
+      'Player 1 pockets White coins; Player 2 / AI pockets Black coins.',
+      'Sinking your own coin continues your turn. Pocketing the Red Queen requires covering it by sinking your own coin on the same or next shot (+3 bonus pts).',
+      'Pocketing the striker is a foul: your turn ends and 1 of your pocketed coins returns to the center.'
+    ],
+    controls: [
+      { key: 'Baseline Slider / Drag', action: 'Position striker on baseline' },
+      { key: 'Drag Back from Striker', action: 'Aim & set shot power' },
+      { key: 'Release', action: 'Strike coin' },
+      { key: 'R', action: 'Restart match' }
+    ],
+    tags: ['carrom', 'board', 'tabletop', 'pool', 'strike', 'physics', 'ai', '2-player']
   }
 ];
 

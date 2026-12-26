@@ -44,6 +44,7 @@ const WhackAMole = lazy(() => import('./games/whack-a-mole/WhackAMole').then(m =
 const BaseballArcade = lazy(() => import('./games/baseball-arcade/BaseballArcade').then(m => ({ default: m.BaseballArcade })));
 const MiniGolfArcade = lazy(() => import('./games/mini-golf/MiniGolfArcade').then(m => ({ default: m.MiniGolfArcade })));
 const AirHockey = lazy(() => import('./games/air-hockey/AirHockey').then(m => ({ default: m.AirHockey })));
+const CarromBoard = lazy(() => import('./games/carrom/CarromBoard').then(m => ({ default: m.CarromBoard })));
 
 function GameLoadingFallback() {
   return (
@@ -181,6 +182,9 @@ export function App() {
       case 'airhockey':
       case 'hockey':
         return <AirHockey />;
+      case 'carrom':
+      case 'carrom-board':
+        return <CarromBoard />;
       default:
         return (
           <div className="min-h-screen flex flex-col bg-[#090a0f] text-slate-100">

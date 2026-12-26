@@ -10,10 +10,11 @@ export {
   isCloseGuess
 } from './roomServer';
 
+import { pathToFileURL } from 'node:url';
 import { MultiplayerRoomServer } from './roomServer';
 
 // Standalone execution entrypoint
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const PORT = parseInt(process.env.PORT || '3001', 10);
   const server = new MultiplayerRoomServer();
   server.listen(PORT);

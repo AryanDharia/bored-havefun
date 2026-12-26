@@ -121,6 +121,8 @@ export function createInitialBaseballState(mode: BaseballMode): BaseballGameStat
     batterAnimProgress: 0,
     pitcherProgress: 0,
     flight: null,
+    pendingSwing: null,
+    contactFlash: 0,
     lastResult: null,
     cameraShake: 0,
     crowdExcitement: 0,
@@ -162,7 +164,7 @@ export function evaluateSwingTiming(
         timingOffsetMs,
         exitVelocityMph: 0,
         launchAngleDeg: 0,
-        label: 'Swing & Miss!',
+        label: 'MISS!',
         sublabel: diffZ < 0 ? 'Too early' : 'Too late',
       },
       flight: null,
@@ -216,19 +218,19 @@ export function evaluateSwingTiming(
   let label = '';
   if (outcome === 'homerun') {
     basePts = grade === 'perfect' ? 250 : 200;
-    label = grade === 'perfect' ? 'PERFECT HOME RUN!' : 'HOME RUN!';
+    label = grade === 'perfect' ? 'PERFECT! HOME RUN!' : 'HOME RUN!';
   } else if (outcome === 'triple') {
     basePts = 120;
-    label = 'TRIPLE!';
+    label = grade === 'good' ? 'GOOD HIT! TRIPLE!' : 'TRIPLE!';
   } else if (outcome === 'double') {
     basePts = 75;
-    label = 'DOUBLE!';
+    label = grade === 'good' ? 'GOOD HIT! DOUBLE!' : grade === 'early' ? 'EARLY! DOUBLE!' : 'LATE! DOUBLE!';
   } else if (outcome === 'single') {
     basePts = 40;
-    label = 'SINGLE!';
+    label = grade === 'early' ? 'EARLY! SINGLE!' : 'LATE! SINGLE!';
   } else {
     basePts = 0;
-    label = 'FOUL BALL';
+    label = 'FOUL!';
   }
 
   const pointsAwarded =
@@ -309,7 +311,6 @@ export function applySwingResultToState(
 
   if (result.outcome === 'strike' || result.outcome === 'miss') {
     state.streak = 0;
-    state.batterState = 'miss';
     state.phase = 'result';
     state.phaseTimerSec = 1.05;
     if (state.mode === 'classic') {
@@ -322,7 +323,6 @@ export function applySwingResultToState(
   }
 
   if (result.outcome === 'foul') {
-    state.batterState = 'follow';
     state.phase = 'hit_flight';
     return;
   }
@@ -336,11 +336,9 @@ export function applySwingResultToState(
 
   if (result.outcome === 'homerun') {
     state.homeRuns += 1;
-    state.batterState = 'celebrate';
     state.cameraShake = 1.0;
     state.crowdExcitement = 1.0;
   } else {
-    state.batterState = 'follow';
     state.cameraShake = result.grade === 'perfect' ? 0.65 : 0.35;
     state.crowdExcitement = 0.65;
   }

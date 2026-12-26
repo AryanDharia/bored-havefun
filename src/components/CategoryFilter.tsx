@@ -2,28 +2,38 @@ import React from 'react';
 import type { GameCategory } from '../types';
 import { CATEGORIES, GAMES } from '../lib/gamesRegistry';
 import { sounds } from '../lib/audio';
+import {
+  Gamepad2,
+  Joystick,
+  Puzzle,
+  Crown,
+  Brain,
+  Users,
+  Zap,
+  PartyPopper,
+  type LucideIcon,
+} from 'lucide-react';
 
 interface CategoryFilterProps {
   selectedCategory: GameCategory;
   onSelectCategory: (cat: GameCategory) => void;
 }
 
-const CATEGORY_ICONS: Record<GameCategory, string> = {
-  All: '🎮',
-  Arcade: '🕹️',
-  Puzzle: '🧩',
-  Board: '♟️',
-  Brain: '🧠',
-  Multiplayer: '👥',
-  'Quick Games': '⚡',
-  Party: '🎉'
+const CATEGORY_ICON_MAP: Record<GameCategory, { Icon: LucideIcon; colorClass: string }> = {
+  All: { Icon: Gamepad2, colorClass: 'text-[#FF6B00]' },
+  Arcade: { Icon: Joystick, colorClass: 'text-[#FF6B00]' },
+  Puzzle: { Icon: Puzzle, colorClass: 'text-[#34D399]' },
+  Board: { Icon: Crown, colorClass: 'text-[#FF8C42]' },
+  Brain: { Icon: Brain, colorClass: 'text-[#34D399]' },
+  Multiplayer: { Icon: Users, colorClass: 'text-[#FF8C42]' },
+  'Quick Games': { Icon: Zap, colorClass: 'text-[#FF6B00]' },
+  Party: { Icon: PartyPopper, colorClass: 'text-[#FF8C42]' },
 };
 
 export const CategoryFilter: React.FC<CategoryFilterProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
-  // Count games per category for clear discoverability
   const counts = React.useMemo(() => {
     const map: Record<string, number> = { All: GAMES.length };
     CATEGORIES.forEach((cat) => {
@@ -37,32 +47,42 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
   }, []);
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none max-w-full">
+    <div
+      className="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible no-scrollbar pb-1 sm:pb-0"
+      role="tablist"
+      aria-label="Game categories"
+    >
       {CATEGORIES.map((cat) => {
         const isSelected = selectedCategory === cat;
-        const icon = CATEGORY_ICONS[cat] || '🎮';
+        const { Icon, colorClass } = CATEGORY_ICON_MAP[cat] || {
+          Icon: Gamepad2,
+          colorClass: 'text-[#FF6B00]',
+        };
         const count = counts[cat] || 0;
 
         return (
           <button
             key={cat}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
             onClick={() => {
               sounds.playClick();
               onSelectCategory(cat);
             }}
-            className={`whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold transition-all duration-150 flex items-center gap-2 cursor-pointer ${
+            className={`shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer ${
               isSelected
-                ? 'bg-orange-500 text-slate-950 font-bold shadow-md shadow-orange-500/25 ring-1 ring-orange-400/50'
-                : 'bg-white/[0.04] backdrop-blur-md text-slate-300 hover:text-white hover:bg-white/[0.08] border border-white/10 shadow-xs'
+                ? 'bg-[#FF6B00] text-[#090A0F] shadow-[0_0_18px_rgba(255,107,0,0.3)]'
+                : 'bg-[#161A29]/65 backdrop-blur-md border border-[#283044] text-[#F8FAFC] hover:border-[#FF6B00]/60'
             }`}
           >
-            <span>{icon}</span>
-            <span className={isSelected ? 'text-slate-950 font-bold' : 'text-slate-200'}>{cat}</span>
+            <Icon className={`w-4 h-4 ${isSelected ? 'text-[#090A0F]' : colorClass}`} />
+            <span>{cat}</span>
             <span
-              className={`text-[10px] font-mono-telemetry px-1.5 py-0.5 rounded font-medium ${
+              className={`font-label text-xs px-1.5 py-0.5 rounded-full tabular-nums ${
                 isSelected
-                  ? 'bg-slate-950/20 text-slate-950 font-bold'
-                  : 'bg-white/10 text-slate-400 border border-white/5'
+                  ? 'bg-[#090A0F]/15 text-[#090A0F]'
+                  : 'bg-[#272E45] text-[#94A3B8]'
               }`}
             >
               {count}

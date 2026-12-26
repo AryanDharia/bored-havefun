@@ -476,30 +476,40 @@ function drawHumanBoyBatter(
   const bState = state.batterState;
   const p = state.batterAnimProgress;
 
-  // Bat angle in radians (relative to shoulder pivot)
+  // Bat angle in radians (relative to shoulder pivot), torso rotation, front-foot stride, and arm reach
   let batAngle = -1.95; // upright resting over back shoulder
   let torsoTwist = 0;
   let headTilt = 0;
   let bounceY = 0;
+  let frontStrideX = 0;
+  let swingArcAlpha = 0;
 
   if (bState === 'idle') {
-    bounceY = Math.sin(timeSec * 3.5) * 2.5;
+    bounceY = Math.sin(timeSec * 3.5) * 2.2;
   } else if (bState === 'ready') {
-    batAngle = -1.65;
+    batAngle = -1.72;
     bounceY = Math.sin(timeSec * 6) * 2;
   } else if (bState === 'load') {
-    batAngle = -2.25;
-    torsoTwist = -0.14;
+    // Coiled backswing preparation
+    batAngle = -2.38;
+    torsoTwist = -0.22;
+    frontStrideX = -3;
   } else if (bState === 'swing' || bState === 'contact') {
-    batAngle = -2.25 + p * 3.55;
-    torsoTwist = -0.14 + p * 0.34;
+    // Smooth eased whip from backswing (-2.38) through hitting zone (+0.15) to follow-through (+1.32)
+    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    batAngle = -2.38 + eased * 3.7;
+    torsoTwist = -0.22 + eased * 0.56;
+    frontStrideX = -3 + Math.min(1, p * 2.1) * 11;
+    swingArcAlpha = p > 0.12 && p < 0.92 ? Math.sin(((p - 0.12) / 0.8) * Math.PI) * 0.65 : 0;
   } else if (bState === 'follow') {
-    batAngle = 1.15;
-    torsoTwist = 0.22;
+    batAngle = 1.32;
+    torsoTwist = 0.34;
+    frontStrideX = 8;
   } else if (bState === 'miss') {
-    batAngle = 1.25;
-    torsoTwist = 0.16;
+    batAngle = 1.42;
+    torsoTwist = 0.24;
     headTilt = 0.18;
+    frontStrideX = 7;
   } else if (bState === 'celebrate') {
     batAngle = -1.35 + Math.sin(timeSec * 12) * 0.25;
     bounceY = Math.abs(Math.sin(timeSec * 10)) * -10;
@@ -512,10 +522,10 @@ function drawHumanBoyBatter(
   // Ground shadow
   ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.beginPath();
-  ctx.ellipse(2, 4, 38, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(2 + frontStrideX * 0.4, 4, 40, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Legs & white baseball trousers
+  // Legs & white baseball trousers (front leg strides toward pitcher during swing)
   ctx.fillStyle = '#e5e7eb';
   ctx.strokeStyle = '#1f2937';
   ctx.lineWidth = 2.5;
@@ -524,26 +534,26 @@ function drawHumanBoyBatter(
   ctx.roundRect(-24, -56, 20, 52, 8);
   ctx.fill();
   ctx.stroke();
-  // Front (right) leg
+  // Front (right) leg with stride
   ctx.beginPath();
-  ctx.roundRect(4, -56, 20, 52, 8);
+  ctx.roundRect(4 + frontStrideX, -56, 20, 52, 8);
   ctx.fill();
   ctx.stroke();
 
   // Navy socks stripe
   ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(-23, -18, 18, 10);
-  ctx.fillRect(5, -18, 18, 10);
+  ctx.fillRect(5 + frontStrideX, -18, 18, 10);
 
   // Cleats / shoes
   ctx.fillStyle = '#111827';
   ctx.beginPath();
   ctx.roundRect(-27, -10, 27, 13, 6);
-  ctx.roundRect(2, -10, 28, 13, 6);
+  ctx.roundRect(2 + frontStrideX, -10, 28, 13, 6);
   ctx.fill();
   ctx.fillStyle = '#dc2626';
   ctx.fillRect(-22, -4, 16, 3);
-  ctx.fillRect(7, -4, 16, 3);
+  ctx.fillRect(7 + frontStrideX, -4, 16, 3);
 
   // Belt
   ctx.fillStyle = '#1e3a8a';
@@ -578,22 +588,45 @@ function drawHumanBoyBatter(
   ctx.textAlign = 'center';
   ctx.fillText('7', 0, -16);
 
-  // Hands + Wooden Baseball Bat (pivot at right shoulder)
-  ctx.save();
-  ctx.translate(18, -42);
-  ctx.rotate(batAngle);
+  // Swing Motion-Blur Swoosh Trail + Both Arms + Wooden Bat
+  const gripDist = 26;
+  const handWorldX = 16 + Math.cos(batAngle) * gripDist;
+  const handWorldY = -42 + Math.sin(batAngle) * gripDist;
 
-  // Arms & red sleeves
+  if (swingArcAlpha > 0.02) {
+    ctx.save();
+    ctx.translate(16, -42);
+    ctx.strokeStyle = `rgba(250, 204, 21, ${swingArcAlpha})`;
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 88, Math.max(-2.38, batAngle - 1.05), batAngle);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Lead (left) arm reaching from left shoulder (-20, -42) to bat grip
   ctx.strokeStyle = '#dc2626';
-  ctx.lineWidth = 11;
+  ctx.lineWidth = 10;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(18, -2);
+  ctx.moveTo(-20, -42);
+  ctx.lineTo(handWorldX - 2, handWorldY + 1);
   ctx.stroke();
 
+  // Back (right) arm reaching from right shoulder (18, -42) to bat grip
+  ctx.beginPath();
+  ctx.moveTo(18, -42);
+  ctx.lineTo(handWorldX, handWorldY);
+  ctx.stroke();
+
+  // Hands + Wooden Baseball Bat pivoted at hand grip
+  ctx.save();
+  ctx.translate(handWorldX, handWorldY);
+  ctx.rotate(batAngle);
+
   // Wooden ash bat
-  const batGrad = ctx.createLinearGradient(16, -6, 110, 6);
+  const batGrad = ctx.createLinearGradient(0, -6, 94, 6);
   batGrad.addColorStop(0, '#92400e');
   batGrad.addColorStop(0.35, '#d97706');
   batGrad.addColorStop(1, '#f59e0b');
@@ -601,27 +634,42 @@ function drawHumanBoyBatter(
   ctx.strokeStyle = '#451a03';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(16, -3.5);
-  ctx.lineTo(98, -7.5);
-  ctx.quadraticCurveTo(106, 0, 98, 7.5);
-  ctx.lineTo(16, 3.5);
+  ctx.moveTo(-6, -3.5);
+  ctx.lineTo(82, -7.5);
+  ctx.quadraticCurveTo(90, 0, 82, 7.5);
+  ctx.lineTo(-6, 3.5);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
   // Knob & grip tape
   ctx.fillStyle = '#111827';
-  ctx.fillRect(14, -4, 18, 8);
-  // Batting gloves
+  ctx.fillRect(-8, -4, 18, 8);
+
+  // Two batting-gloved hands gripping handle
   ctx.fillStyle = '#f8fafc';
   ctx.strokeStyle = '#1e3a8a';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(20, 0, 7, 0, Math.PI * 2);
+  ctx.arc(-1, 0, 6.5, 0, Math.PI * 2);
+  ctx.arc(8, 0, 6.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.restore();
+
+  // Bat-ball contact flash burst over plate
+  if (state.contactFlash > 0.02) {
+    ctx.save();
+    ctx.translate(handWorldX + Math.cos(batAngle) * 68, handWorldY + Math.sin(batAngle) * 68);
+    ctx.globalAlpha = state.contactFlash;
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12 + (1 - state.contactFlash) * 28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // Head (human boy neck, brown hair, ears, navy batting helmet)
   ctx.save();
